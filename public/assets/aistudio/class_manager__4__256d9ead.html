@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Class Manager — Science Tuition Suite</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- App Brand & Science Icon -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 via-emerald-600 to-cyan-700 text-white flex items-center justify-center shadow-md shadow-teal-600/20 shrink-0" aria-hidden="true">
+          <!-- Science Atom + Flask SVG Icon -->
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(30 32 32)" stroke="currentColor" stroke-width="3" stroke-opacity="0.9"/>
+            <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(-30 32 32)" stroke="currentColor" stroke-width="3" stroke-opacity="0.9"/>
+            <ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(90 32 32)" stroke="currentColor" stroke-width="3" stroke-opacity="0.65"/>
+            <circle cx="32" cy="32" r="5.5" fill="#FEF08A"/>
+            <circle cx="48" cy="18" r="2.8" fill="#A7F3D0"/>
+            <circle cx="16" cy="46" r="2.8" fill="#A7F3D0"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">Class Manager</h1>
+          <p id="header-institute" class="text-xs text-slate-500 font-medium">Science Tuition Academy</p>
+        </div>
+      </div>
+
+      <!-- Class Switcher & Header Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 flex-1 sm:flex-none">
+          <select id="global-class-select" onchange="switchClass(this.value)" class="bg-white text-slate-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 flex-1 sm:w-44">
+          </select>
+          <button type="button" onclick="openClassesModal()" title="Manage Classes" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition shrink-0">
+            + Class
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openWaSettingsModal('templates')" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5" title="App Settings & WhatsApp Templates">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>App Settings</span>
+          </button>
+          <button type="button" onclick="openOutboxModal()" class="relative px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+            Outbox
+            <span id="outbox-badge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shadow">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar">
+      <div id="nav-tabs" class="flex items-center gap-1.5 min-w-max">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Dashboard</button>
+        <button type="button" data-tab="fees" onclick="switchTab('fees')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Fees & 1-Tap Pay</button>
+        <button type="button" data-tab="attendance" onclick="switchTab('attendance')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Attendance</button>
+        <button type="button" data-tab="students" onclick="switchTab('students')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Students</button>
+        <button type="button" data-tab="receipts" onclick="switchTab('receipts')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Receipts & History</button>
+        <button type="button" data-tab="reports" onclick="switchTab('reports')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Reports</button>
+        <button type="button" data-tab="backup" onclick="switchTab('backup')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition">Backup</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+    <!-- 1. DASHBOARD SECTION -->
+    <section id="tab-dashboard" class="tab-panel space-y-5 animate-in">
+      <!-- Active Class Banner -->
+      <div class="bg-gradient-to-r from-teal-700 via-emerald-700 to-cyan-800 rounded-2xl p-5 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider mb-2">
+            Active Class
+          </span>
+          <h2 id="dash-class-title" class="text-xl sm:text-2xl font-extrabold">G8 Science</h2>
+          <p id="dash-class-meta" class="text-xs sm:text-sm text-teal-100 mt-0.5">Monthly Tuition Overview</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="switchTab('fees')" class="px-4 py-2.5 rounded-xl bg-white text-teal-800 font-extrabold text-xs sm:text-sm shadow hover:bg-teal-50 transition">
+            ✓ 1-Tap Collect Fees
+          </button>
+          <button type="button" onclick="switchTab('attendance')" class="px-4 py-2.5 rounded-xl bg-teal-900/40 border border-white/25 text-white font-bold text-xs sm:text-sm hover:bg-teal-900/60 transition">
+            Mark Attendance
+          </button>
+          <button type="button" onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-teal-900/40 border border-white/25 text-white font-bold text-xs sm:text-sm hover:bg-teal-900/60 transition">
+            + Add Student
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Students in Class</p>
+          <p id="kpi-students" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p id="kpi-students-sub" class="text-[11px] text-slate-400 mt-1">Active learners</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Collected (This Month)</p>
+          <p id="kpi-collected" class="text-2xl font-extrabold text-emerald-600 mt-1">Rs. 0</p>
+          <p id="kpi-collected-sub" class="text-[11px] text-slate-400 mt-1">0 paid</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Outstanding Balance</p>
+          <p id="kpi-outstanding" class="text-2xl font-extrabold text-rose-600 mt-1">Rs. 0</p>
+          <p id="kpi-outstanding-sub" class="text-[11px] text-slate-400 mt-1">0 pending</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Today's Attendance</p>
+          <p id="kpi-attendance" class="text-2xl font-extrabold text-cyan-700 mt-1">0 / 0</p>
+          <p id="kpi-attendance-sub" class="text-[11px] text-slate-400 mt-1">Marked present</p>
+        </div>
+      </div>
+
+      <!-- Quick One-Tap Payment Received Panel + Recent Receipts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Quick 1-Tap Payment Received</h3>
+              <p class="text-xs text-slate-500">Tap once to mark monthly fee paid &amp; notify parent via WhatsApp</p>
+            </div>
+            <button type="button" onclick="switchTab('fees')" class="text-xs font-bold text-teal-700 hover:underline">View All</button>
+          </div>
+          <div id="dash-quick-pay-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Recent Receipts</h3>
+              <p class="text-xs text-slate-500">Latest payments recorded in this class</p>
+            </div>
+            <button type="button" onclick="switchTab('receipts')" class="text-xs font-bold text-teal-700 hover:underline">History</button>
+          </div>
+          <div id="dash-recent-receipts" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FEES & ONE-TAP PAYMENT SECTION -->
+    <section id="tab-fees" class="tab-panel hidden space-y-4 animate-in">
+      <!-- Controls & One-Tap Auto-WhatsApp Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Monthly Fees &amp; 1-Tap Payment Received</h2>
+            <p class="text-xs text-slate-500">One tap marks full balance received, generates receipt &amp; sends WhatsApp confirmation</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="fee-month-input" type="month" onchange="renderFees()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <select id="fee-filter-status" onchange="renderFees()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="all">All Status</option>
+              <option value="unpaid">Unpaid Only</option>
+              <option value="partial">Partial / Half</option>
+              <option value="paid">Paid Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Auto-WhatsApp Toggle Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm">✓</span>
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-emerald-950">Auto-Open WhatsApp on 1-Tap Payment Received</p>
+              <p class="text-[11px] text-emerald-800">Instantly launches parent's WhatsApp with pre-filled payment receipt</p>
+            </div>
+          </div>
+          <label class="inline-flex items-center cursor-pointer gap-2">
+            <input id="quick-auto-wa-toggle" type="checkbox" onchange="toggleAutoWa(this.checked)" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-emerald-600"></div>
+            <span id="quick-auto-wa-label" class="text-xs font-extrabold text-emerald-900">ON</span>
+          </label>
+        </div>
+
+        <!-- Monthly Payment Monitor Progress -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <span class="text-slate-700">Monthly Collection Progress (<span id="fee-monitor-month-label"></span>)</span>
+            <span id="fee-monitor-pct" class="text-teal-700 font-extrabold">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="fee-monitor-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 pt-1">
+            <span id="fee-monitor-amounts">Collected: Rs. 0 / Rs. 0</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="fee-count-paid" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Paid: 0</span>
+              <span id="fee-count-partial" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Partial: 0</span>
+              <span id="fee-count-unpaid" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Unpaid: 0</span>
+              <button type="button" onclick="openBulkFeeReminderModal()" class="px-3 py-1 rounded-xl text-[11px] font-extrabold bg-amber-600 text-white hover:bg-amber-700 shadow-sm transition">
+                WA Remind Pending (<span id="fee-remind-all-count">0</span>)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fee Student Cards -->
+      <div id="fees-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- 3. ATTENDANCE SECTION -->
+    <section id="tab-attendance" class="tab-panel hidden space-y-4 animate-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Attendance &amp; Bulk WhatsApp</h2>
+            <p class="text-xs text-slate-500">Tick students, mark attendance, and send WhatsApp attendance alerts to selected or all attendees</p>
+          </div>
+          <!-- View Switcher: Daily vs Monthly Monitor -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+            <button type="button" id="att-mode-daily" onclick="setAttendanceView('daily')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Daily Marking</button>
+            <button type="button" id="att-mode-monthly" onclick="setAttendanceView('monthly')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Monthly Monitor</button>
+          </div>
+        </div>
+
+        <!-- Daily Controls -->
+        <div id="att-daily-controls" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="att-date-input" type="date" onchange="syncTicksFromDate(); renderAttendance()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <span id="att-summary-pill" class="px-3 py-1.5 rounded-xl bg-cyan-50 text-cyan-800 border border-cyan-200 text-xs font-bold">Present: 0 • Absent: 0 / 0</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="tickAllAttendance(true)" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">Tick All (Present)</button>
+              <button type="button" onclick="tickAllAttendance(false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">Untick All (Absent)</button>
+            </div>
+          </div>
+
+          <!-- Bulk WhatsApp Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div>
+              <p class="text-xs font-extrabold text-emerald-950">Tick = Present &nbsp;|&nbsp; Unticked = Absent</p>
+              <p class="text-[11px] text-emerald-800">Tick the students who attended, then send Present &amp; Absent WhatsApp alerts in one go.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openBulkWaModal('all-ticked')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                WhatsApp All (<span id="att-all-counts">0 Present, 0 Absent</span>)
+              </button>
+              <button type="button" onclick="openBulkWaModal('present')" class="px-3 py-2 rounded-xl text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 shadow-sm transition">
+                Present Only (<span id="att-present-count">0</span>)
+              </button>
+              <button type="button" onclick="openBulkWaModal('absent')" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition">
+                Absent Only (<span id="att-absent-count">0</span>)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Monitor Controls -->
+        <div id="att-monthly-controls" class="hidden flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-slate-600">Select Month:</label>
+            <input id="att-month-input" type="month" onchange="renderAttendance()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <span id="att-monthly-days-pill" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Class Days Recorded: 0</span>
+        </div>
+      </div>
+
+      <!-- Daily List -->
+      <div id="att-daily-list" class="space-y-2.5"></div>
+
+      <!-- Monthly Table -->
+      <div id="att-monthly-list" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto"></div>
+    </section>
+
+    <!-- 4. STUDENTS SECTION -->
+    <section id="tab-students" class="tab-panel hidden space-y-4 animate-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Students</h2>
+          <p class="text-xs text-slate-500">Add, edit, remove students &amp; inspect individual payment history</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="student-search" type="text" oninput="renderStudents()" placeholder="Search student or phone..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 flex-1 sm:w-56" />
+          <button type="button" onclick="openStudentModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition">
+            + Add Student
+          </button>
+        </div>
+      </div>
+
+      <div id="students-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- 5. RECEIPTS & PAYMENT HISTORY SECTION -->
+    <section id="tab-receipts" class="tab-panel hidden space-y-4 animate-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Receipts &amp; Overall Payment History</h2>
+          <p class="text-xs text-slate-500">Review every payment receipt, filter by class, share on WhatsApp, or export CSV</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+            <input id="history-class-only" type="checkbox" checked onchange="renderReceipts()" class="rounded text-teal-600 focus:ring-teal-500" />
+            <span>Current Class Only</span>
+          </label>
+          <button type="button" onclick="exportPaymentsCsv()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 transition">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider">
+              <th class="py-3 px-4 font-bold">Receipt #</th>
+              <th class="py-3 px-4 font-bold">Date</th>
+              <th class="py-3 px-4 font-bold">Student</th>
+              <th class="py-3 px-4 font-bold">Class</th>
+              <th class="py-3 px-4 font-bold">Month / Type</th>
+              <th class="py-3 px-4 font-bold text-right">Amount</th>
+              <th class="py-3 px-4 font-bold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="receipts-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. REPORTS & EXPENSES SECTION -->
+    <section id="tab-reports" class="tab-panel hidden space-y-5 animate-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Monthly Reports &amp; Expenses</h2>
+          <p class="text-xs text-slate-500">Income, expenses, net profit, outstanding fees, and combined monthly monitor</p>
+        </div>
+        <input id="report-month-input" type="month" onchange="renderReports()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <!-- Financial KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Income</p>
+          <p id="rep-income" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">Rs. 0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Expenses</p>
+          <p id="rep-expenses" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">Rs. 0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Net Profit</p>
+          <p id="rep-net" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Rs. 0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Outstanding Fees</p>
+          <p id="rep-outstanding" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">Rs. 0</p>
+        </div>
+      </div>
+
+      <!-- Class-by-Class Summary -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">All Classes Summary</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase">
+                <th class="py-2.5 px-3 font-bold">Class</th>
+                <th class="py-2.5 px-3 font-bold text-right">Students</th>
+                <th class="py-2.5 px-3 font-bold text-right">Expected</th>
+                <th class="py-2.5 px-3 font-bold text-right">Collected</th>
+                <th class="py-2.5 px-3 font-bold text-right">Outstanding</th>
+              </tr>
+            </thead>
+            <tbody id="rep-classes-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Unified Monthly Payments & Attendance Monitor -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Active Class: Monthly Payments &amp; Attendance</h3>
+          <span id="rep-active-class-badge" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase">
+                <th class="py-2.5 px-3 font-bold">Student</th>
+                <th class="py-2.5 px-3 font-bold text-right">Fee</th>
+                <th class="py-2.5 px-3 font-bold text-right">Paid</th>
+                <th class="py-2.5 px-3 font-bold text-right">Balance</th>
+                <th class="py-2.5 px-3 font-bold text-center">Attendance</th>
+              </tr>
+            </thead>
+            <tbody id="rep-unified-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Expenses Manager -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Record Monthly Expense</h3>
+        <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="exp-title" type="text" required placeholder="e.g. Lab chemicals, Hall rent" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="exp-amount" type="number" min="1" step="any" required placeholder="Amount (Rs.)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <select id="exp-scope" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-600 text-white hover:bg-amber-700 transition">
+            + Add Expense
+          </button>
+        </form>
+        <div id="expenses-list" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- 7. BACKUP & RESTORE SECTION -->
+    <section id="tab-backup" class="tab-panel hidden space-y-4 animate-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Backup &amp; Restore Data</h2>
+          <p class="text-xs text-slate-500">All your classes, students, fees, receipts, attendance, and expenses are stored safely on your device. Export regular JSON backups so you never lose records.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 space-y-3">
+            <h3 class="text-sm font-extrabold text-teal-950">Export Backup (.json)</h3>
+            <p class="text-xs text-teal-800">Download a complete snapshot of your Class Manager database.</p>
+            <button type="button" onclick="exportBackup()" class="w-full py-2.5 rounded-xl bg-teal-600 text-white text-xs sm:text-sm font-extrabold hover:bg-teal-700 transition">
+              Download JSON Backup
+            </button>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Restore From Backup</h3>
+            <p class="text-xs text-slate-600">Select a previously exported Class Manager `.json` file to restore all records.</p>
+            <label class="block w-full py-2.5 text-center rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-extrabold hover:bg-slate-900 transition cursor-pointer">
+              Choose JSON File
+              <input type="file" accept="application/json,.json" onchange="importBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-slate-500">Need to start fresh or test demo data?</span>
+          <button type="button" onclick="confirmResetDemo()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            Reset to Demo Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit Student Modal -->
+  <div id="student-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 id="student-modal-title" class="text-base font-extrabold text-slate-900">Add Student</h3>
+        <button type="button" onclick="closeModal('student-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveStudent(event)" class="space-y-3">
+        <input id="stu-id" type="hidden" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Student Full Name</label>
+          <input id="stu-name" type="text" required placeholder="e.g. Kasun Perera" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Class</label>
+          <select id="stu-class" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Parent Name</label>
+            <input id="stu-parent" type="text" placeholder="e.g. Mr. Perera" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Parent WhatsApp</label>
+            <input id="stu-phone" type="tel" required placeholder="0771234567" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Monthly Fee (Rs.)</label>
+          <input id="stu-fee" type="number" min="0" step="any" required placeholder="2500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('student-modal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white hover:bg-teal-700">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Classes Modal -->
+  <div id="classes-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Manage Classes</h3>
+        <button type="button" onclick="closeModal('classes-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+      </div>
+      <form onsubmit="addClass(event)" class="space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <input id="new-class-name" type="text" required placeholder="e.g. G10 Science" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="new-class-fee" type="number" min="0" placeholder="Fee Rs." class="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white hover:bg-teal-700">+ Create Class</button>
+      </form>
+      <div id="classes-modal-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Payment Receipt</h3>
+        <button type="button" onclick="closeModal('receipt-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+      </div>
+      <div id="receipt-modal-body" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2"></div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="receipt-wa-btn" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+          Share on WhatsApp
+        </button>
+        <button type="button" id="receipt-copy-btn" class="py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 transition">
+          Copy Text
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Payment History Modal -->
+  <div id="student-history-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="stu-hist-title" class="text-base font-extrabold text-slate-900">Student Payment History</h3>
+          <p id="stu-hist-sub" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeModal('student-history-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+      </div>
+      <div id="stu-hist-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- Bulk WhatsApp Modal (Attendance & Fee Reminders) -->
+  <div id="bulk-wa-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="bulk-wa-title" class="text-base font-extrabold text-slate-900">Bulk WhatsApp</h3>
+          <p id="bulk-wa-sub" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeModal('bulk-wa-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+      </div>
+      <div id="bulk-wa-template-wrap">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Message Template <span id="bulk-wa-vars" class="font-normal text-slate-400">({greeting}, {parent}, {student}, {class}, {date}, {status}, {institute})</span></label>
+        <textarea id="bulk-wa-template" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+      <div id="bulk-wa-dual-note" class="hidden p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 flex items-center justify-between gap-2">
+        <span><strong>Ticked students</strong> receive your <strong>Present</strong> message; <strong>Unticked students</strong> receive your <strong>Absent</strong> message.</span>
+        <button type="button" onclick="closeModal('bulk-wa-modal'); openWaSettingsModal('templates');" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-teal-200 text-teal-800 font-bold hover:bg-teal-100">Edit Templates</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="sendNextBulkWa()" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">Send Next (1-Tap)</button>
+        <button type="button" onclick="launchAllBulkWa()" class="py-2 px-3 rounded-xl text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 transition">Launch All</button>
+        <button type="button" onclick="copyBulkBroadcast()" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 transition">Copy Broadcast</button>
+      </div>
+      <div id="bulk-wa-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- App Settings & WhatsApp Templates Modal -->
+  <div id="wa-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in overflow-hidden">
+      <div class="px-5 pt-5 pb-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">App Settings</h3>
+          <p class="text-xs text-slate-500">Control WhatsApp message templates, time greeting &amp; academy details</p>
+        </div>
+        <button type="button" onclick="closeModal('wa-settings-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+      </div>
+
+      <!-- Modal Section Tabs -->
+      <div class="px-5 pt-3 flex items-center justify-between gap-2 flex-wrap">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button type="button" id="settings-tab-btn-templates" onclick="switchSettingsTab('templates')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition">WhatsApp Templates</button>
+          <button type="button" id="settings-tab-btn-general" onclick="switchSettingsTab('general')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">General &amp; WA Setup</button>
+        </div>
+        <span id="settings-greeting-preview" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold">Now: Good morning</span>
+      </div>
+
+      <form onsubmit="saveWaSettings(event)" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <!-- Templates Panel -->
+        <div id="settings-panel-templates" class="space-y-3.5">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 space-y-1">
+            <p class="font-extrabold">Automatic Time Greeting Enabled</p>
+            <p>Use <code class="px-1 py-0.5 rounded bg-white font-bold">{greeting}</code> to automatically insert <strong>Good morning</strong>, <strong>Good afternoon</strong>, or <strong>Good evening</strong> based on the current time.</p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">1. Payment Received Template</label>
+              <span class="text-[10px] text-slate-400">{greeting} {parent} {student} {class} {month} {date} {amount} {type} {statusLine} {receiptNo}</span>
+            </div>
+            <textarea id="tpl-payment" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">2. Fee Reminder Template</label>
+              <span class="text-[10px] text-slate-400">{greeting} {parent} {student} {class} {month} {balance} {institute}</span>
+            </div>
+            <textarea id="tpl-reminder" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">3. Daily Attendance (Present) Template</label>
+              <span class="text-[10px] text-slate-400">{greeting} {parent} {student} {class} {date} {status} {institute}</span>
+            </div>
+            <textarea id="tpl-attendance" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">4. Daily Attendance (Absent) Template</label>
+              <span class="text-[10px] text-slate-400">{greeting} {parent} {student} {class} {date} {status} {institute}</span>
+            </div>
+            <textarea id="tpl-attendance-absent" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">5. Monthly Attendance Summary Template</label>
+              <span class="text-[10px] text-slate-400">{greeting} {parent} {student} {class} {month} {presentDays} {totalDays} {rate} {institute}</span>
+            </div>
+            <textarea id="tpl-monthly-attendance" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="resetWaTemplates()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Reset Default Templates
+            </button>
+          </div>
+        </div>
+
+        <!-- General Panel -->
+        <div id="settings-panel-general" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Institute / Teacher Name</label>
+            <input id="set-institute" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Country Code</label>
+              <input id="set-country-code" type="text" required placeholder="94" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Currency Prefix</label>
+              <input id="set-currency" type="text" required placeholder="Rs." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input id="set-auto-wa" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-xs font-bold text-slate-700">Auto-open WhatsApp on 1-tap Payment &amp; Attendance</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+          <button type="button" onclick="testWhatsAppLink()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">Test WhatsApp</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('wa-settings-modal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white hover:bg-teal-700">Save Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WhatsApp Outbox Modal -->
+  <div id="outbox-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 animate-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">WhatsApp Message Outbox</h3>
+          <p class="text-xs text-slate-500">Queued payment receipts &amp; attendance alerts</p>
+        </div>
+        <button type="button" onclick="closeModal('outbox-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold">&times;</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="sendNextOutbox()" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700">Send Next Pending</button>
+        <button type="button" onclick="clearSentOutbox()" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Clear Sent</button>
+      </div>
+      <div id="outbox-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No browser confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 animate-in">
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs sm:text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'class_manager_v3';
+
+    let state = null;
+    let activeTab = 'dashboard';
+    let attendanceView = 'daily';
+    let selectedAttendanceIds = new Set();
+    let bulkWaQueue = [];
+    let bulkWaMode = 'present';
+    let pendingConfirmCallback = null;
+
+    // ==================== INITIALIZATION & DEMO DATA ====================
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function currentMonthISO() {
+      return todayISO().slice(0, 7);
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function getTimeGreeting() {
+      const hour = new Date().getHours();
+      if (hour < 12) return 'Good morning';
+      if (hour < 17) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    function getDefaultTemplates() {
+      return {
+        payment: `{greeting} {parent},\n\nPayment Received!\nStudent: {student}\nClass: {class}\nMonth: {month}\nPayment Date: {date}\nType: {type}\nAmount Paid: {amount}\n{statusLine}\nReceipt #: {receiptNo}\n\nThank you!\n— {institute}`,
+        reminder: `{greeting} {parent},\n\nFriendly reminder regarding tuition fee for {student} ({class}).\nMonth: {month}\nOutstanding Balance: {balance}\n\nThank you!\n— {institute}`,
+        attendance: `{greeting} {parent},\n\n{student} attended {class} today ({date}).\nStatus: {status}\n\n— {institute}`,
+        attendanceAbsent: `{greeting} {parent},\n\nPlease note that {student} was ABSENT for {class} today ({date}).\nStatus: {status}\n\n— {institute}`,
+        monthlyAttendance: `{greeting} {parent},\n\nMonthly Attendance Summary ({month})\nStudent: {student}\nClass: {class}\nAttended: {presentDays} / {totalDays} days ({rate}%)\n\n— {institute}`
+      };
+    }
+
+    // Upgrade the previous default payment template (without {date}) while preserving custom templates
+    function upgradePaymentTemplate(tpl) {
+      const legacyDefault = `{greeting} {parent},\n\nPayment Received!\nStudent: {student}\nClass: {class}\nMonth: {month}\nType: {type}\nAmount Paid: {amount}\n{statusLine}\nReceipt #: {receiptNo}\n\nThank you!\n— {institute}`;
+      return tpl === legacyDefault ? getDefaultTemplates().payment : tpl;
+    }
+
+    // Replace template placeholders (including automatic time-based {greeting} and {institute})
+    function fillTemplate(template, vars = {}) {
+      let text = String(template || '');
+      const merged = Object.assign({
+        greeting: getTimeGreeting(),
+        institute: state.settings.instituteName || 'Class Manager'
+      }, vars);
+      Object.keys(merged).forEach(key => {
+        text = text.split(`{${key}}`).join(String(merged[key] ?? ''));
+      });
+      return text;
+    }
+
+    function createDefaultState() {
+      const m = currentMonthISO();
+      const t = todayISO();
+      const c1 = 'cls_g8_sci';
+      const c2 = 'cls_g9_sci';
+      const s1 = 'stu_1';
+      const s2 = 'stu_2';
+      const s3 = 'stu_3';
+      const s4 = 'stu_4';
+      const s5 = 'stu_5';
+
+      return {
+        version: 3,
+        activeClassId: c1,
+        settings: {
+          instituteName: 'Science Tuition Academy',
+          countryCode: '94',
+          currency: 'Rs.',
+          autoOpenWa: true,
+          templates: getDefaultTemplates()
+        },
+        classes: [
+          { id: c1, name: 'G8 Science', defaultFee: 2500 },
+          { id: c2, name: 'G9 Science', defaultFee: 3000 }
+        ],
+        students: [
+          { id: s1, classId: c1, name: 'Kasun Perera', parentName: 'Mr. Perera', phone: '0771234567', monthlyFee: 2500 },
+          { id: s2, classId: c1, name: 'Nethmi Silva', parentName: 'Mrs. Silva', phone: '0772345678', monthlyFee: 2500 },
+          { id: s3, classId: c1, name: 'Kavindu Bandara', parentName: 'Mr. Bandara', phone: '0713456789', monthlyFee: 2500 },
+          { id: s4, classId: c2, name: 'Tharushi Fernando', parentName: 'Mrs. Fernando', phone: '0764567890', monthlyFee: 3000 },
+          { id: s5, classId: c2, name: 'Dineth Jayawardena', parentName: 'Mr. Jayawardena', phone: '0755678901', monthlyFee: 3000 }
+        ],
+        payments: [
+          {
+            id: 'pay_demo_1',
+            receiptNo: 'CM-1001',
+            studentId: s1,
+            classId: c1,
+            month: m,
+            amount: 2500,
+            type: 'Full Monthly',
+            date: t
+          },
+          {
+            id: 'pay_demo_2',
+            receiptNo: 'CM-1002',
+            studentId: s2,
+            classId: c1,
+            month: m,
+            amount: 1250,
+            type: 'Half (50%)',
+            date: t
+          },
+          {
+            id: 'pay_demo_3',
+            receiptNo: 'CM-1003',
+            studentId: s4,
+            classId: c2,
+            month: m,
+            amount: 3000,
+            type: 'Full Monthly',
+            date: t
+          }
+        ],
+        // attendance[classId][YYYY-MM-DD][studentId] = 'present' | 'absent'
+        attendance: {
+          [c1]: {
+            [t]: { [s1]: 'present', [s2]: 'present', [s3]: 'absent' }
+          },
+          [c2]: {
+            [t]: { [s4]: 'present', [s5]: 'present' }
+          }
+        },
+        expenses: [
+          { id: 'exp_demo_1', title: 'Lab Chemicals & Slides', amount: 1800, month: m, classId: c1, date: t },
+          { id: 'exp_demo_2', title: 'Printed Tute Sheets', amount: 1200, month: m, classId: 'general', date: t }
+        ],
+        outbox: [],
+        nextReceiptSeq: 1004
+      };
+    }
+
+    function normalizeState(raw) {
+      const def = createDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+
+      const s = Object.assign({}, def, raw);
+      s.settings = Object.assign({}, def.settings, raw.settings || {});
+      const defaultTpls = getDefaultTemplates();
+      const rawTpls = (raw.settings && raw.settings.templates) || {};
+      s.settings.templates = Object.assign({}, defaultTpls, rawTpls);
+      s.settings.templates.payment = upgradePaymentTemplate(s.settings.templates.payment);
+
+      if (!Array.isArray(s.classes) || s.classes.length === 0) {
+        s.classes = [{ id: 'cls_default', name: 'G8 Science', defaultFee: 2500 }];
+      }
+      if (!s.classes.some(c => c.id === s.activeClassId)) {
+        s.activeClassId = s.classes[0].id;
+      }
+
+      const fallbackClassId = s.classes[0].id;
+      s.students = Array.isArray(s.students) ? s.students.map(st => ({
+        id: st.id || uid('stu'),
+        classId: st.classId && s.classes.some(c => c.id === st.classId) ? st.classId : fallbackClassId,
+        name: String(st.name || 'Unnamed Student'),
+        parentName: String(st.parentName || 'Parent'),
+        phone: String(st.phone || ''),
+        monthlyFee: Number(st.monthlyFee) || 0
+      })) : [];
+
+      s.payments = Array.isArray(s.payments) ? s.payments.map((p, idx) => ({
+        id: p.id || uid('pay'),
+        receiptNo: p.receiptNo || `CM-${1001 + idx}`,
+        studentId: p.studentId,
+        classId: p.classId || (s.students.find(st => st.id === p.studentId)?.classId) || fallbackClassId,
+        month: p.month || currentMonthISO(),
+        amount: Number(p.amount) || 0,
+        type: p.type || 'Payment',
+        date: p.date || todayISO()
+      })) : [];
+
+      s.attendance = (s.attendance && typeof s.attendance === 'object') ? s.attendance : {};
+      // Handle legacy flat attendance[date][studentId]
+      Object.keys(s.attendance).forEach(k => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+          const dayMap = s.attendance[k] || {};
+          Object.keys(dayMap).forEach(stuId => {
+            const stu = s.students.find(x => x.id === stuId);
+            const cid = stu ? stu.classId : fallbackClassId;
+            if (!s.attendance[cid]) s.attendance[cid] = {};
+            if (!s.attendance[cid][k]) s.attendance[cid][k] = {};
+            s.attendance[cid][k][stuId] = dayMap[stuId] === 'absent' ? 'absent' : 'present';
+          });
+          delete s.attendance[k];
+        }
+      });
+
+      s.expenses = Array.isArray(s.expenses) ? s.expenses.map(e => ({
+        id: e.id || uid('exp'),
+        title: String(e.title || 'Expense'),
+        amount: Number(e.amount) || 0,
+        month: e.month || currentMonthISO(),
+        classId: e.classId || 'general',
+        date: e.date || todayISO()
+      })) : [];
+
+      s.outbox = Array.isArray(s.outbox) ? s.outbox : [];
+      s.nextReceiptSeq = Number(s.nextReceiptSeq) || (1001 + s.payments.length);
+      return s;
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('class_manager_v2') || localStorage.getItem('class_manager_v1');
+        if (saved) {
+          state = normalizeState(JSON.parse(saved));
+        } else {
+          state = createDefaultState();
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        state = createDefaultState();
+      }
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed to save state:', err);
+        showToast('Could not save data to local storage.', 'error');
+      }
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCurrency(amount) {
+      const num = Number(amount) || 0;
+      return `${state.settings.currency || 'Rs.'} ${num.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '';
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    }
+
+    function formatPhoneForWa(rawPhone) {
+      let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+      const cc = String(state.settings.countryCode || '94').replace(/[^\d]/g, '') || '94';
+      if (!digits) return '';
+      if (digits.startsWith('00')) {
+        digits = digits.slice(2);
+      } else if (digits.startsWith('0')) {
+        digits = cc + digits.slice(1);
+      } else if (digits.length <= 9) {
+        digits = cc + digits;
+      }
+      return digits;
+    }
+
+    function buildWaUrl(phone, message) {
+      const formatted = formatPhoneForWa(phone);
+      const encoded = encodeURIComponent(message);
+      return formatted ? `https://wa.me/${formatted}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied to clipboard!', 'success');
+      } catch (err) {
+        console.error('Clipboard error:', err);
+        showToast('Could not copy text.', 'error');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      openModal('confirm-modal');
+    }
+
+    function getActiveClass() {
+      return state.classes.find(c => c.id === state.activeClassId) || state.classes[0];
+    }
+
+    function getClassName(classId) {
+      if (classId === 'general') return 'General / Shared';
+      const c = state.classes.find(x => x.id === classId);
+      return c ? c.name : 'Unknown Class';
+    }
+
+    function getStudentsByClass(classId) {
+      return state.students
+        .filter(s => s.classId === classId)
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function getStudentMonthPaid(studentId, month) {
+      return state.payments
+        .filter(p => p.studentId === studentId && p.month === month)
+        .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    }
+
+    // ==================== WHATSAPP MESSAGE BUILDERS ====================
+    function buildPaymentWaMessage(payment, student) {
+      const clsName = getClassName(payment.classId);
+      const totalPaid = getStudentMonthPaid(student.id, payment.month);
+      const fee = Number(student.monthlyFee) || 0;
+      const remaining = Math.max(0, fee - totalPaid);
+      const statusLine = remaining <= 0
+        ? 'Balance: Settled (Paid in Full)'
+        : `Remaining Balance: ${formatCurrency(remaining)}`;
+
+      const rawTpl = state.settings.templates.payment || getDefaultTemplates().payment;
+      let msg = fillTemplate(rawTpl, {
+        parent: student.parentName || 'Parent',
+        student: student.name,
+        class: clsName,
+        month: formatMonthLabel(payment.month),
+        date: payment.date || todayISO(),
+        type: payment.type || 'Payment',
+        amount: formatCurrency(payment.amount),
+        statusLine,
+        receiptNo: payment.receiptNo || '-'
+      });
+
+      // Ensure payment date is present even if user has an older custom template without {date}
+      if (!rawTpl.includes('{date}') && payment.date) {
+        const dateLine = `Payment Date: ${payment.date}`;
+        if (msg.includes(`Month: ${formatMonthLabel(payment.month)}`)) {
+          msg = msg.replace(
+            `Month: ${formatMonthLabel(payment.month)}`,
+            `Month: ${formatMonthLabel(payment.month)}\n${dateLine}`
+          );
+        } else {
+          msg = `${msg}\n${dateLine}`;
+        }
+      }
+      return msg;
+    }
+
+    function buildReminderWaMessage(student, month, balance) {
+      const rawTpl = state.settings.templates.reminder || getDefaultTemplates().reminder;
+      return fillTemplate(rawTpl, {
+        parent: student.parentName || 'Parent',
+        student: student.name,
+        class: getClassName(student.classId),
+        month: formatMonthLabel(month),
+        balance: formatCurrency(balance)
+      });
+    }
+
+    function buildAttendanceWaMessage(student, date, status, customTemplate = null) {
+      const isAbsent = status === 'absent';
+      const defaultTpl = isAbsent
+        ? (state.settings.templates.attendanceAbsent || getDefaultTemplates().attendanceAbsent)
+        : (state.settings.templates.attendance || getDefaultTemplates().attendance);
+      const tpl = customTemplate !== null ? customTemplate : defaultTpl;
+      return fillTemplate(tpl, {
+        parent: student.parentName || 'Parent',
+        student: student.name,
+        class: getClassName(student.classId),
+        date: date,
+        status: isAbsent ? 'ABSENT' : 'PRESENT'
+      });
+    }
+
+    function buildMonthlyAttendanceWaMessage(student, month, presentDays, totalDays, rate) {
+      const rawTpl = state.settings.templates.monthlyAttendance || getDefaultTemplates().monthlyAttendance;
+      return fillTemplate(rawTpl, {
+        parent: student.parentName || 'Parent',
+        student: student.name,
+        class: getClassName(student.classId),
+        month: formatMonthLabel(month),
+        presentDays,
+        totalDays,
+        rate
+      });
+    }
+
+    // ==================== WHATSAPP OUTBOX & DISPATCH ====================
+    function queueWhatsAppMessage({ studentName, parentName, phone, category, message, autoOpen = false }) {
+      const item = {
+        id: uid('wa'),
+        studentName,
+        parentName: parentName || 'Parent',
+        phone,
+        category: category || 'Message',
+        message,
+        status: 'pending',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      state.outbox.unshift(item);
+      if (state.outbox.length > 100) state.outbox = state.outbox.slice(0, 100);
+
+      if (autoOpen && state.settings.autoOpenWa) {
+        const url = buildWaUrl(phone, message);
+        const win = window.open(url, '_blank', 'noopener');
+        if (win) {
+          item.status = 'sent';
+        }
+      }
+      saveState();
+      updateOutboxBadge();
+      return item;
+    }
+
+    function updateOutboxBadge() {
+      const pending = state.outbox.filter(x => x.status === 'pending').length;
+      const badge = document.getElementById('outbox-badge');
+      if (!badge) return;
+      if (pending > 0) {
+        badge.textContent = pending;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openOutboxModal() {
+      renderOutbox();
+      openModal('outbox-modal');
+    }
+
+    function renderOutbox() {
+      const list = document.getElementById('outbox-list');
+      if (!list) return;
+      if (state.outbox.length === 0) {
+        list.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">No messages in outbox yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.outbox.map(item => `
+        <div class="py-3 flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.studentName)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'sent' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${item.status === 'sent' ? 'Sent' : 'Pending'}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(item.category)} • ${escapeHtml(item.createdAt)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 whitespace-pre-line">${escapeHtml(item.message)}</p>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button type="button" onclick="sendOutboxItem('${item.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 text-white hover:bg-emerald-700">Send WA</button>
+            <button type="button" onclick="copyOutboxItem('${item.id}')" class="px-3 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Copy</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function sendOutboxItem(id) {
+      const item = state.outbox.find(x => x.id === id);
+      if (!item) return;
+      window.open(buildWaUrl(item.phone, item.message), '_blank', 'noopener');
+      item.status = 'sent';
+      saveState();
+      updateOutboxBadge();
+      renderOutbox();
+    }
+
+    function copyOutboxItem(id) {
+      const item = state.outbox.find(x => x.id === id);
+      if (!item) return;
+      copyTextToClipboard(item.message);
+    }
+
+    function sendNextOutbox() {
+      const next = state.outbox.find(x => x.status === 'pending');
+      if (!next) {
+        showToast('No pending messages in outbox.', 'info');
+        return;
+      }
+      sendOutboxItem(next.id);
+    }
+
+    function clearSentOutbox() {
+      const sentCount = state.outbox.filter(x => x.status === 'sent').length;
+      if (sentCount === 0) {
+        showToast('No sent messages to clear.', 'info');
+        return;
+      }
+      askConfirm(
+        'Clear Sent Messages',
+        `Remove ${sentCount} sent message(s) from the WhatsApp outbox?`,
+        () => {
+          state.outbox = state.outbox.filter(x => x.status !== 'sent');
+          saveState();
+          updateOutboxBadge();
+          renderOutbox();
+          showToast('Cleared sent outbox messages.', 'success');
+        }
+      );
+    }
+
+    function toggleAutoWa(checked) {
+      state.settings.autoOpenWa = !!checked;
+      saveState();
+      syncAutoWaUi();
+      showToast(`Auto-Open WhatsApp turned ${checked ? 'ON' : 'OFF'}.`, 'info');
+    }
+
+    function syncAutoWaUi() {
+      const toggle = document.getElementById('quick-auto-wa-toggle');
+      const label = document.getElementById('quick-auto-wa-label');
+      if (toggle) toggle.checked = !!state.settings.autoOpenWa;
+      if (label) label.textContent = state.settings.autoOpenWa ? 'ON' : 'OFF';
+    }
+
+    // ==================== NAVIGATION & CLASS SWITCHING ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tab}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.className = isCurrent
+          ? 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-teal-600 text-white shadow-sm transition'
+          : 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+      });
+
+      renderActiveTab();
+    }
+
+    function switchClass(classId) {
+      if (!state.classes.some(c => c.id === classId)) return;
+      state.activeClassId = classId;
+      saveState();
+      syncTicksFromDate();
+      renderAll();
+      showToast(`Switched to ${getActiveClass().name}`, 'info');
+    }
+
+    function renderClassSelectors() {
+      const globalSel = document.getElementById('global-class-select');
+      const stuSel = document.getElementById('stu-class');
+      const expSel = document.getElementById('exp-scope');
+
+      if (globalSel) {
+        globalSel.innerHTML = state.classes.map(c =>
+          `<option value="${c.id}" ${c.id === state.activeClassId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+        ).join('');
+      }
+      if (stuSel) {
+        stuSel.innerHTML = state.classes.map(c =>
+          `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+        ).join('');
+      }
+      if (expSel) {
+        expSel.innerHTML =
+          `<option value="${state.activeClassId}">Active: ${escapeHtml(getActiveClass().name)}</option>` +
+          `<option value="general">General / Shared</option>` +
+          state.classes.filter(c => c.id !== state.activeClassId).map(c =>
+            `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+          ).join('');
+      }
+    }
+
+    // ==================== MANAGE CLASSES MODAL ====================
+    function openClassesModal() {
+      renderClassesModalList();
+      openModal('classes-modal');
+    }
+
+    function renderClassesModalList() {
+      const list = document.getElementById('classes-modal-list');
+      if (!list) return;
+      list.innerHTML = state.classes.map(c => {
+        const count = getStudentsByClass(c.id).length;
+        return `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-extrabold text-slate-900">${escapeHtml(c.name)}</p>
+              <p class="text-xs text-slate-500">${count} student(s) • Default Fee: ${formatCurrency(c.defaultFee || 0)}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="switchClass('${c.id}'); closeModal('classes-modal');" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-700 hover:bg-teal-100">Open</button>
+              <button type="button" onclick="deleteClass('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addClass(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('new-class-name');
+      const feeInput = document.getElementById('new-class-fee');
+      const name = nameInput.value.trim();
+      const defaultFee = Number(feeInput.value) || 2500;
+      if (!name) return;
+
+      const newCls = { id: uid('cls'), name, defaultFee };
+      state.classes.push(newCls);
+      state.activeClassId = newCls.id;
+      saveState();
+      nameInput.value = '';
+      feeInput.value = '';
+      syncTicksFromDate();
+      renderAll();
+      renderClassesModalList();
+      showToast(`Created class "${name}".`, 'success');
+    }
+
+    function deleteClass(classId) {
+      if (state.classes.length <= 1) {
+        showToast('You must keep at least one class.', 'warning');
+        return;
+      }
+      const cls = state.classes.find(c => c.id === classId);
+      if (!cls) return;
+      const stuCount = getStudentsByClass(classId).length;
+      askConfirm(
+        'Delete Class',
+        `Are you sure you want to delete "${cls.name}" along with its ${stuCount} student(s), payments, and attendance records?`,
+        () => {
+          state.classes = state.classes.filter(c => c.id !== classId);
+          state.students = state.students.filter(s => s.classId !== classId);
+          state.payments = state.payments.filter(p => p.classId !== classId);
+          delete state.attendance[classId];
+          if (state.activeClassId === classId) {
+            state.activeClassId = state.classes[0].id;
+          }
+          saveState();
+          syncTicksFromDate();
+          renderAll();
+          renderClassesModalList();
+          showToast(`Deleted "${cls.name}".`, 'success');
+        }
+      );
+    }
+
+    // ==================== APP SETTINGS & WHATSAPP TEMPLATES ====================
+    function openWaSettingsModal(initialTab = 'templates') {
+      document.getElementById('set-institute').value = state.settings.instituteName || '';
+      document.getElementById('set-country-code').value = state.settings.countryCode || '94';
+      document.getElementById('set-currency').value = state.settings.currency || 'Rs.';
+      document.getElementById('set-auto-wa').checked = !!state.settings.autoOpenWa;
+
+      const t = state.settings.templates || getDefaultTemplates();
+      document.getElementById('tpl-payment').value = t.payment || '';
+      document.getElementById('tpl-reminder').value = t.reminder || '';
+      document.getElementById('tpl-attendance').value = t.attendance || '';
+      document.getElementById('tpl-attendance-absent').value = t.attendanceAbsent || '';
+      document.getElementById('tpl-monthly-attendance').value = t.monthlyAttendance || '';
+
+      document.getElementById('settings-greeting-preview').textContent = `Now: ${getTimeGreeting()}`;
+      switchSettingsTab(initialTab);
+      openModal('wa-settings-modal');
+    }
+
+    function switchSettingsTab(tab) {
+      const isTpl = tab === 'templates';
+      document.getElementById('settings-panel-templates').classList.toggle('hidden', !isTpl);
+      document.getElementById('settings-panel-general').classList.toggle('hidden', isTpl);
+
+      document.getElementById('settings-tab-btn-templates').className = isTpl
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-teal-800 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('settings-tab-btn-general').className = !isTpl
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-teal-800 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+    }
+
+    function saveWaSettings(event) {
+      event.preventDefault();
+      state.settings.instituteName = document.getElementById('set-institute').value.trim() || 'Science Tuition Academy';
+      state.settings.countryCode = document.getElementById('set-country-code').value.replace(/[^\d]/g, '') || '94';
+      state.settings.currency = document.getElementById('set-currency').value.trim() || 'Rs.';
+      state.settings.autoOpenWa = document.getElementById('set-auto-wa').checked;
+
+      state.settings.templates = {
+        payment: document.getElementById('tpl-payment').value.trim() || getDefaultTemplates().payment,
+        reminder: document.getElementById('tpl-reminder').value.trim() || getDefaultTemplates().reminder,
+        attendance: document.getElementById('tpl-attendance').value.trim() || getDefaultTemplates().attendance,
+        attendanceAbsent: document.getElementById('tpl-attendance-absent').value.trim() || getDefaultTemplates().attendanceAbsent,
+        monthlyAttendance: document.getElementById('tpl-monthly-attendance').value.trim() || getDefaultTemplates().monthlyAttendance
+      };
+
+      saveState();
+      closeModal('wa-settings-modal');
+      renderAll();
+      showToast('App settings & WhatsApp templates saved.', 'success');
+    }
+
+    function resetWaTemplates() {
+      askConfirm(
+        'Reset Message Templates',
+        'Reset all 5 WhatsApp message templates back to their default text?',
+        () => {
+          const def = getDefaultTemplates();
+          document.getElementById('tpl-payment').value = def.payment;
+          document.getElementById('tpl-reminder').value = def.reminder;
+          document.getElementById('tpl-attendance').value = def.attendance;
+          document.getElementById('tpl-attendance-absent').value = def.attendanceAbsent;
+          document.getElementById('tpl-monthly-attendance').value = def.monthlyAttendance;
+          state.settings.templates = def;
+          saveState();
+          showToast('Templates reset to defaults.', 'success');
+        }
+      );
+    }
+
+    function testWhatsAppLink() {
+      const sampleMsg = `${getTimeGreeting()}! This is a test message from ${state.settings.instituteName} (Class Manager).`;
+      window.open(buildWaUrl('', sampleMsg), '_blank', 'noopener');
+    }
+
+    // ==================== STUDENTS MODULE ====================
+    function openStudentModal(studentId = null) {
+      renderClassSelectors();
+      const title = document.getElementById('student-modal-title');
+      if (studentId) {
+        const s = state.students.find(x => x.id === studentId);
+        if (!s) return;
+        title.textContent = 'Edit Student';
+        document.getElementById('stu-id').value = s.id;
+        document.getElementById('stu-name').value = s.name;
+        document.getElementById('stu-class').value = s.classId;
+        document.getElementById('stu-parent').value = s.parentName;
+        document.getElementById('stu-phone').value = s.phone;
+        document.getElementById('stu-fee').value = s.monthlyFee;
+      } else {
+        const cls = getActiveClass();
+        title.textContent = 'Add Student';
+        document.getElementById('stu-id').value = '';
+        document.getElementById('stu-name').value = '';
+        document.getElementById('stu-class').value = cls.id;
+        document.getElementById('stu-parent').value = '';
+        document.getElementById('stu-phone').value = '';
+        document.getElementById('stu-fee').value = cls.defaultFee || 2500;
+      }
+      openModal('student-modal');
+    }
+
+    function saveStudent(event) {
+      event.preventDefault();
+      const id = document.getElementById('stu-id').value;
+      const payload = {
+        name: document.getElementById('stu-name').value.trim(),
+        classId: document.getElementById('stu-class').value,
+        parentName: document.getElementById('stu-parent').value.trim() || 'Parent',
+        phone: document.getElementById('stu-phone').value.trim(),
+        monthlyFee: Number(document.getElementById('stu-fee').value) || 0
+      };
+      if (!payload.name) return;
+
+      if (id) {
+        const idx = state.students.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          state.students[idx] = Object.assign({}, state.students[idx], payload);
+          showToast(`Updated ${payload.name}.`, 'success');
+        }
+      } else {
+        state.students.push(Object.assign({ id: uid('stu') }, payload));
+        showToast(`Added ${payload.name}.`, 'success');
+      }
+      saveState();
+      closeModal('student-modal');
+      renderAll();
+    }
+
+    function deleteStudent(studentId) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      askConfirm(
+        'Remove Student',
+        `Are you sure you want to remove "${stu.name}" and their payment history?`,
+        () => {
+          state.students = state.students.filter(s => s.id !== studentId);
+          state.payments = state.payments.filter(p => p.studentId !== studentId);
+          Object.keys(state.attendance).forEach(cid => {
+            Object.keys(state.attendance[cid] || {}).forEach(dt => {
+              delete state.attendance[cid][dt][studentId];
+            });
+          });
+          selectedAttendanceIds.delete(studentId);
+          saveState();
+          renderAll();
+          showToast(`Removed ${stu.name}.`, 'success');
+        }
+      );
+    }
+
+    function renderStudents() {
+      const container = document.getElementById('students-list');
+      if (!container) return;
+      const q = (document.getElementById('student-search')?.value || '').trim().toLowerCase();
+      const list = getStudentsByClass(state.activeClassId).filter(s =>
+        !q || s.name.toLowerCase().includes(q) || s.phone.toLowerCase().includes(q) || s.parentName.toLowerCase().includes(q)
+      );
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <p class="text-sm font-bold text-slate-600">No students found in ${escapeHtml(getActiveClass().name)}.</p>
+            <button type="button" onclick="openStudentModal()" class="mt-3 px-4 py-2 rounded-xl text-xs font-extrabold bg-teal-600 text-white hover:bg-teal-700">+ Add First Student</button>
+          </div>
+        `;
+        return;
+      }
+
+      const month = currentMonthISO();
+      container.innerHTML = list.map(s => {
+        const paid = getStudentMonthPaid(s.id, month);
+        const bal = Math.max(0, s.monthlyFee - paid);
+        const totalPaidAllTime = state.payments.filter(p => p.studentId === s.id).reduce((acc, p) => acc + p.amount, 0);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(s.name)}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.parentName)} • ${escapeHtml(s.phone)}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Fee: ${formatCurrency(s.monthlyFee)}/mo</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${bal === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                    ${bal === 0 ? 'This Month Paid' : `Due: ${formatCurrency(bal)}`}
+                  </span>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400">Total: ${formatCurrency(totalPaidAllTime)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+              <button type="button" onclick="openStudentHistoryModal('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-800 hover:bg-teal-100 transition">Payment History</button>
+              <button type="button" onclick="openStudentModal('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Edit</button>
+              <button type="button" onclick="deleteStudent('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 transition ml-auto">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== FEES & ONE-TAP PAYMENT MODULE ====================
+    function recordPayment(studentId, month, amount, typeLabel = 'Full Monthly') {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const amt = Number(amount);
+      if (!amt || amt <= 0) {
+        showToast('Enter a valid payment amount.', 'warning');
+        return;
+      }
+
+      const receiptNo = `CM-${state.nextReceiptSeq++}`;
+      const payment = {
+        id: uid('pay'),
+        receiptNo,
+        studentId: stu.id,
+        classId: stu.classId,
+        month,
+        amount: amt,
+        type: typeLabel,
+        date: todayISO()
+      };
+      state.payments.unshift(payment);
+
+      const waMsg = buildPaymentWaMessage(payment, stu);
+      queueWhatsAppMessage({
+        studentName: stu.name,
+        parentName: stu.parentName,
+        phone: stu.phone,
+        category: 'Payment Receipt',
+        message: waMsg,
+        autoOpen: true
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Marked ${formatCurrency(amt)} received for ${stu.name} (${receiptNo})!`, 'success');
+    }
+
+    function oneTapMarkPaid(studentId, month) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const paid = getStudentMonthPaid(stu.id, month);
+      const remaining = Math.max(0, stu.monthlyFee - paid);
+      if (remaining <= 0) {
+        showToast(`${stu.name} is already paid in full for ${formatMonthLabel(month)}.`, 'info');
+        return;
+      }
+      const label = paid > 0 ? 'Balance Settled' : 'Full Monthly';
+      recordPayment(stu.id, month, remaining, label);
+    }
+
+    function recordHalfPayment(studentId, month) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const paid = getStudentMonthPaid(stu.id, month);
+      const remaining = Math.max(0, stu.monthlyFee - paid);
+      if (remaining <= 0) {
+        showToast(`${stu.name} is already paid in full.`, 'info');
+        return;
+      }
+      const halfAmt = Math.min(remaining, Math.round((stu.monthlyFee / 2) * 100) / 100);
+      recordPayment(stu.id, month, halfAmt, 'Half (50%)');
+    }
+
+    function recordCustomPayment(studentId, month) {
+      const input = document.getElementById(`custom-pay-${studentId}`);
+      if (!input) return;
+      const amt = Number(input.value);
+      if (!amt || amt <= 0) {
+        showToast('Enter a partial payment amount first.', 'warning');
+        return;
+      }
+      recordPayment(studentId, month, amt, 'Partial');
+      input.value = '';
+    }
+
+    function sendSingleFeeReminder(studentId, month) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const paid = getStudentMonthPaid(stu.id, month);
+      const bal = Math.max(0, stu.monthlyFee - paid);
+      if (bal <= 0) {
+        showToast(`${stu.name} has no outstanding balance.`, 'info');
+        return;
+      }
+      const msg = buildReminderWaMessage(stu, month, bal);
+      queueWhatsAppMessage({
+        studentName: stu.name,
+        parentName: stu.parentName,
+        phone: stu.phone,
+        category: 'Fee Reminder',
+        message: msg,
+        autoOpen: false
+      });
+      window.open(buildWaUrl(stu.phone, msg), '_blank', 'noopener');
+      showToast(`Opened WhatsApp reminder for ${stu.name}.`, 'success');
+    }
+
+    function renderFees() {
+      const monthInput = document.getElementById('fee-month-input');
+      const month = (monthInput && monthInput.value) || currentMonthISO();
+      if (monthInput && !monthInput.value) monthInput.value = month;
+
+      const filter = document.getElementById('fee-filter-status')?.value || 'all';
+      const students = getStudentsByClass(state.activeClassId);
+
+      let expectedTotal = 0;
+      let collectedTotal = 0;
+      let paidCount = 0;
+      let partialCount = 0;
+      let unpaidCount = 0;
+
+      const enriched = students.map(s => {
+        const paid = getStudentMonthPaid(s.id, month);
+        const bal = Math.max(0, s.monthlyFee - paid);
+        const status = bal <= 0 ? 'paid' : (paid > 0 ? 'partial' : 'unpaid');
+        expectedTotal += s.monthlyFee;
+        collectedTotal += Math.min(paid, s.monthlyFee);
+        if (status === 'paid') paidCount++;
+        else if (status === 'partial') partialCount++;
+        else unpaidCount++;
+        const latestPay = state.payments.find(p => p.studentId === s.id && p.month === month);
+        return { student: s, paid, bal, status, latestPay };
+      });
+
+      const pct = expectedTotal > 0 ? Math.round((collectedTotal / expectedTotal) * 100) : 0;
+      document.getElementById('fee-monitor-month-label').textContent = formatMonthLabel(month);
+      document.getElementById('fee-monitor-pct').textContent = `${pct}%`;
+      document.getElementById('fee-monitor-bar').style.width = `${pct}%`;
+      document.getElementById('fee-monitor-amounts').textContent = `Collected: ${formatCurrency(collectedTotal)} / ${formatCurrency(expectedTotal)}`;
+      document.getElementById('fee-count-paid').textContent = `Paid: ${paidCount}`;
+      document.getElementById('fee-count-partial').textContent = `Partial: ${partialCount}`;
+      document.getElementById('fee-count-unpaid').textContent = `Unpaid: ${unpaidCount}`;
+      document.getElementById('fee-remind-all-count').textContent = unpaidCount + partialCount;
+
+      const filtered = enriched.filter(item => filter === 'all' || item.status === filter);
+      const listEl = document.getElementById('fees-list');
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs sm:text-sm text-slate-500">
+            No students match the selected fee filter for ${escapeHtml(formatMonthLabel(month))}.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(({ student: s, paid, bal, status, latestPay }) => {
+        const badgeCls = status === 'paid'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (status === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        const badgeText = status === 'paid' ? 'PAID' : (status === 'partial' ? 'PARTIAL' : 'UNPAID');
+        const halfAmt = Math.min(bal, Math.round((s.monthlyFee / 2) * 100) / 100);
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(s.name)}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">${badgeText}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.parentName)} • ${escapeHtml(s.phone)}</p>
+              </div>
+              <button type="button" onclick="openStudentHistoryModal('${s.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">History</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <div>
+                <p class="text-[10px] font-semibold text-slate-500">Monthly Fee</p>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-800">${formatCurrency(s.monthlyFee)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold text-slate-500">Paid</p>
+                <p class="text-xs sm:text-sm font-extrabold text-emerald-600">${formatCurrency(paid)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold text-slate-500">Balance</p>
+                <p class="text-xs sm:text-sm font-extrabold ${bal > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatCurrency(bal)}</p>
+              </div>
+            </div>
+
+            ${bal > 0 ? `
+              <div class="space-y-2">
+                <button type="button" onclick="oneTapMarkPaid('${s.id}', '${month}')" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5">
+                  <span>✓ Mark Payment Received (${formatCurrency(bal)})</span>
+                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="recordHalfPayment('${s.id}', '${month}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition">
+                    Half (${formatCurrency(halfAmt)})
+                  </button>
+                  <div class="flex items-center gap-1 flex-1 min-w-[140px]">
+                    <input id="custom-pay-${s.id}" type="number" min="1" max="${bal}" placeholder="Custom Rs." class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                    <button type="button" onclick="recordCustomPayment('${s.id}', '${month}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-900 shrink-0">Pay</button>
+                  </div>
+                  <button type="button" onclick="sendSingleFeeReminder('${s.id}', '${month}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                    WA Remind
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-xs font-bold text-emerald-700">✓ Paid on ${escapeHtml(latestPay ? latestPay.date : '')}</span>
+                ${latestPay ? `<button type="button" onclick="openReceiptModal('${latestPay.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">View / WA Receipt</button>` : ''}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== ATTENDANCE MODULE ====================
+    function setAttendanceView(mode) {
+      attendanceView = mode;
+      const isDaily = mode === 'daily';
+      document.getElementById('att-daily-controls').classList.toggle('hidden', !isDaily);
+      document.getElementById('att-daily-list').classList.toggle('hidden', !isDaily);
+      document.getElementById('att-monthly-controls').classList.toggle('hidden', isDaily);
+      document.getElementById('att-monthly-list').classList.toggle('hidden', isDaily);
+
+      document.getElementById('att-mode-daily').className = isDaily
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-teal-800 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+      document.getElementById('att-mode-monthly').className = !isDaily
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-teal-800 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+
+      renderAttendance();
+    }
+
+    function getAttendanceDate() {
+      const inp = document.getElementById('att-date-input');
+      if (inp && !inp.value) inp.value = todayISO();
+      return inp ? inp.value : todayISO();
+    }
+
+    function ensureDayRecord(classId, date) {
+      if (!state.attendance[classId]) state.attendance[classId] = {};
+      if (!state.attendance[classId][date]) state.attendance[classId][date] = {};
+      return state.attendance[classId][date];
+    }
+
+    function syncTicksFromDate() {
+      selectedAttendanceIds = new Set();
+      const date = getAttendanceDate();
+      const dayMap = (state.attendance[state.activeClassId] && state.attendance[state.activeClassId][date]) || {};
+      getStudentsByClass(state.activeClassId).forEach(s => {
+        if (dayMap[s.id] === 'present') {
+          selectedAttendanceIds.add(s.id);
+        }
+      });
+    }
+
+    function toggleAttendanceTick(studentId, checked) {
+      const date = getAttendanceDate();
+      const dayMap = ensureDayRecord(state.activeClassId, date);
+      if (checked) {
+        selectedAttendanceIds.add(studentId);
+        dayMap[studentId] = 'present';
+      } else {
+        selectedAttendanceIds.delete(studentId);
+        dayMap[studentId] = 'absent';
+      }
+      saveState();
+      renderAttendance();
+      if (activeTab === 'dashboard') renderDashboard();
+    }
+
+    function tickAllAttendance(isPresent) {
+      const date = getAttendanceDate();
+      const dayMap = ensureDayRecord(state.activeClassId, date);
+      const students = getStudentsByClass(state.activeClassId);
+      students.forEach(s => {
+        if (isPresent) {
+          selectedAttendanceIds.add(s.id);
+          dayMap[s.id] = 'present';
+        } else {
+          selectedAttendanceIds.delete(s.id);
+          dayMap[s.id] = 'absent';
+        }
+      });
+      saveState();
+      renderAttendance();
+      showToast(isPresent ? 'Ticked all students as Present.' : 'Unticked all students (Absent).', 'info');
+    }
+
+    function sendSingleAttendanceWa(studentId) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const date = getAttendanceDate();
+      const isPresent = selectedAttendanceIds.has(studentId);
+      const status = isPresent ? 'present' : 'absent';
+      const dayMap = ensureDayRecord(state.activeClassId, date);
+      dayMap[studentId] = status;
+      saveState();
+
+      const msg = buildAttendanceWaMessage(stu, date, status);
+      queueWhatsAppMessage({
+        studentName: stu.name,
+        parentName: stu.parentName,
+        phone: stu.phone,
+        category: isPresent ? 'Attendance (Present)' : 'Attendance (Absent)',
+        message: msg,
+        autoOpen: false
+      });
+      window.open(buildWaUrl(stu.phone, msg), '_blank', 'noopener');
+      showToast(`Opened ${status.toUpperCase()} WhatsApp for ${stu.name}.`, 'success');
+    }
+
+    function renderAttendance() {
+      if (attendanceView === 'monthly') {
+        renderMonthlyAttendance();
+        return;
+      }
+
+      const date = getAttendanceDate();
+      const students = getStudentsByClass(state.activeClassId);
+      const presentCount = students.filter(s => selectedAttendanceIds.has(s.id)).length;
+      const absentCount = students.length - presentCount;
+
+      document.getElementById('att-summary-pill').textContent = `Present: ${presentCount} • Absent: ${absentCount} / ${students.length}`;
+      document.getElementById('att-all-counts').textContent = `${presentCount} Present, ${absentCount} Absent`;
+      document.getElementById('att-present-count').textContent = presentCount;
+      document.getElementById('att-absent-count').textContent = absentCount;
+
+      const listEl = document.getElementById('att-daily-list');
+      if (!listEl) return;
+
+      if (students.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No students in this class yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = students.map(s => {
+        const isPresent = selectedAttendanceIds.has(s.id);
+        return `
+          <div class="bg-white rounded-2xl border ${isPresent ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} shadow-sm p-3.5 flex items-center justify-between gap-3 transition">
+            <label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
+              <input type="checkbox" ${isPresent ? 'checked' : ''} onchange="toggleAttendanceTick('${s.id}', this.checked)" class="w-5 h-5 rounded-md text-emerald-600 focus:ring-emerald-500 shrink-0 cursor-pointer" />
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</p>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(s.parentName)} • ${escapeHtml(s.phone)}</p>
+              </div>
+            </label>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isPresent ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                ${isPresent ? 'PRESENT' : 'ABSENT'}
+              </span>
+              <button type="button" onclick="sendSingleAttendanceWa('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${isPresent ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white transition">
+                WA
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getMonthlyAttendanceStats(classId, month) {
+      const classAtt = state.attendance[classId] || {};
+      const datesInMonth = Object.keys(classAtt).filter(d => d.startsWith(month)).sort();
+      const students = getStudentsByClass(classId);
+
+      const rows = students.map(s => {
+        const presentDates = [];
+        let absentDays = 0;
+        datesInMonth.forEach(d => {
+          const rec = classAtt[d][s.id];
+          if (rec === 'present') presentDates.push(d.slice(8));
+          else if (rec === 'absent') absentDays++;
+        });
+        const totalRecorded = datesInMonth.length;
+        const rate = totalRecorded > 0 ? Math.round((presentDates.length / totalRecorded) * 100) : 0;
+        return { student: s, presentDays: presentDates.length, absentDays, totalRecorded, rate, presentDates };
+      });
+      return { datesInMonth, rows };
+    }
+
+    function renderMonthlyAttendance() {
+      const monthInput = document.getElementById('att-month-input');
+      const month = (monthInput && monthInput.value) || currentMonthISO();
+      if (monthInput && !monthInput.value) monthInput.value = month;
+
+      const { datesInMonth, rows } = getMonthlyAttendanceStats(state.activeClassId, month);
+      document.getElementById('att-monthly-days-pill').textContent = `Class Days Recorded: ${datesInMonth.length}`;
+
+      const container = document.getElementById('att-monthly-list');
+      if (!container) return;
+
+      if (rows.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No students in this class.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase">
+              <th class="py-3 px-4 font-bold">Student</th>
+              <th class="py-3 px-4 font-bold text-center">Present</th>
+              <th class="py-3 px-4 font-bold text-center">Absent</th>
+              <th class="py-3 px-4 font-bold text-center">Rate</th>
+              <th class="py-3 px-4 font-bold">Attended Days</th>
+              <th class="py-3 px-4 font-bold text-right">WhatsApp</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${rows.map(r => `
+              <tr class="hover:bg-slate-50/60">
+                <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(r.student.name)}</td>
+                <td class="py-3 px-4 text-center font-extrabold text-emerald-600">${r.presentDays}</td>
+                <td class="py-3 px-4 text-center font-bold text-rose-600">${r.absentDays}</td>
+                <td class="py-3 px-4 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${r.rate >= 75 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.rate}%</span>
+                </td>
+                <td class="py-3 px-4 text-xs text-slate-500">${r.presentDates.length ? r.presentDates.join(', ') : '—'}</td>
+                <td class="py-3 px-4 text-right">
+                  <button type="button" onclick="sendMonthlyAttendanceWa('${r.student.id}', '${month}', ${r.presentDays}, ${r.totalRecorded}, ${r.rate})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">WA Summary</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function sendMonthlyAttendanceWa(studentId, month, presentDays, totalDays, rate) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const msg = buildMonthlyAttendanceWaMessage(stu, month, presentDays, totalDays, rate);
+      queueWhatsAppMessage({
+        studentName: stu.name,
+        parentName: stu.parentName,
+        phone: stu.phone,
+        category: 'Monthly Attendance',
+        message: msg,
+        autoOpen: false
+      });
+      window.open(buildWaUrl(stu.phone, msg), '_blank', 'noopener');
+      showToast(`Opened monthly summary for ${stu.name}.`, 'success');
+    }
+
+    // ==================== BULK WHATSAPP MODAL (ATTENDANCE & FEE REMINDERS) ====================
+    function openBulkWaModal(mode) {
+      bulkWaMode = mode;
+      const date = getAttendanceDate();
+      const students = getStudentsByClass(state.activeClassId);
+      const dayMap = ensureDayRecord(state.activeClassId, date);
+
+      // Persist ticked = present, unticked = absent for this date
+      students.forEach(s => {
+        dayMap[s.id] = selectedAttendanceIds.has(s.id) ? 'present' : 'absent';
+      });
+      saveState();
+
+      let targetList = [];
+      if (mode === 'all-ticked') {
+        targetList = students.map(s => ({
+          student: s,
+          status: selectedAttendanceIds.has(s.id) ? 'present' : 'absent'
+        }));
+      } else if (mode === 'present') {
+        targetList = students.filter(s => selectedAttendanceIds.has(s.id)).map(s => ({ student: s, status: 'present' }));
+      } else if (mode === 'absent') {
+        targetList = students.filter(s => !selectedAttendanceIds.has(s.id)).map(s => ({ student: s, status: 'absent' }));
+      }
+
+      if (targetList.length === 0) {
+        showToast('No students match this WhatsApp selection.', 'warning');
+        return;
+      }
+
+      bulkWaQueue = targetList.map(({ student, status }) => ({
+        id: student.id,
+        student,
+        status,
+        date,
+        sent: false
+      }));
+
+      const titleEl = document.getElementById('bulk-wa-title');
+      const subEl = document.getElementById('bulk-wa-sub');
+      const tplWrap = document.getElementById('bulk-wa-template-wrap');
+      const dualNote = document.getElementById('bulk-wa-dual-note');
+      const tplBox = document.getElementById('bulk-wa-template');
+
+      if (mode === 'all-ticked') {
+        const pCnt = bulkWaQueue.filter(x => x.status === 'present').length;
+        const aCnt = bulkWaQueue.length - pCnt;
+        titleEl.textContent = 'Bulk WhatsApp — Present & Absent';
+        subEl.textContent = `${getActiveClass().name} • ${date} • ${pCnt} Present, ${aCnt} Absent`;
+        tplWrap.classList.add('hidden');
+        dualNote.classList.remove('hidden');
+      } else {
+        titleEl.textContent = mode === 'present' ? 'Bulk WhatsApp — Present Students' : 'Bulk WhatsApp — Absent Students';
+        subEl.textContent = `${getActiveClass().name} • ${date} • ${bulkWaQueue.length} student(s)`;
+        tplWrap.classList.remove('hidden');
+        dualNote.classList.add('hidden');
+        document.getElementById('bulk-wa-vars').textContent = '({greeting}, {parent}, {student}, {class}, {date}, {status}, {institute})';
+        tplBox.value = mode === 'present'
+          ? (state.settings.templates.attendance || getDefaultTemplates().attendance)
+          : (state.settings.templates.attendanceAbsent || getDefaultTemplates().attendanceAbsent);
+      }
+
+      renderBulkWaList();
+      openModal('bulk-wa-modal');
+    }
+
+    function openBulkFeeReminderModal() {
+      bulkWaMode = 'fee-reminder';
+      const month = document.getElementById('fee-month-input')?.value || currentMonthISO();
+      const students = getStudentsByClass(state.activeClassId);
+
+      const pending = students
+        .map(s => {
+          const paid = getStudentMonthPaid(s.id, month);
+          const bal = Math.max(0, s.monthlyFee - paid);
+          return { student: s, bal };
+        })
+        .filter(x => x.bal > 0);
+
+      if (pending.length === 0) {
+        showToast('All students are paid in full for this month!', 'success');
+        return;
+      }
+
+      bulkWaQueue = pending.map(({ student, bal }) => ({
+        id: student.id,
+        student,
+        month,
+        balance: bal,
+        status: 'due',
+        sent: false
+      }));
+
+      document.getElementById('bulk-wa-title').textContent = 'Bulk Payment Reminders';
+      document.getElementById('bulk-wa-sub').textContent = `${getActiveClass().name} • ${formatMonthLabel(month)} • ${bulkWaQueue.length} pending student(s)`;
+      document.getElementById('bulk-wa-template-wrap').classList.remove('hidden');
+      document.getElementById('bulk-wa-dual-note').classList.add('hidden');
+      document.getElementById('bulk-wa-vars').textContent = '({greeting}, {parent}, {student}, {class}, {month}, {balance}, {institute})';
+      document.getElementById('bulk-wa-template').value = state.settings.templates.reminder || getDefaultTemplates().reminder;
+
+      renderBulkWaList();
+      openModal('bulk-wa-modal');
+    }
+
+    function getBulkItemMessage(item) {
+      if (bulkWaMode === 'fee-reminder') {
+        const tpl = document.getElementById('bulk-wa-template').value || state.settings.templates.reminder;
+        return fillTemplate(tpl, {
+          parent: item.student.parentName || 'Parent',
+          student: item.student.name,
+          class: getClassName(item.student.classId),
+          month: formatMonthLabel(item.month),
+          balance: formatCurrency(item.balance)
+        });
+      }
+      if (bulkWaMode === 'all-ticked') {
+        return buildAttendanceWaMessage(item.student, item.date, item.status, null);
+      }
+      const customTpl = document.getElementById('bulk-wa-template').value;
+      return buildAttendanceWaMessage(item.student, item.date, item.status, customTpl);
+    }
+
+    function renderBulkWaList() {
+      const list = document.getElementById('bulk-wa-list');
+      if (!list) return;
+      list.innerHTML = bulkWaQueue.map((item, idx) => {
+        const badge = bulkWaMode === 'fee-reminder'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Due: ${formatCurrency(item.balance)}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.status === 'present' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${item.status.toUpperCase()}</span>`;
+        return `
+          <div class="p-3 flex items-center justify-between gap-2 ${item.sent ? 'bg-slate-50 opacity-75' : 'bg-white'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.student.name)}</span>
+                ${badge}
+                ${item.sent ? '<span class="text-[10px] font-bold text-emerald-600">✓ Opened</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-500">${escapeHtml(item.student.parentName)} • ${escapeHtml(item.student.phone)}</p>
+            </div>
+            <button type="button" onclick="sendBulkItem(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${item.sent ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'} shrink-0">
+              ${item.sent ? 'Resend' : 'Send WA'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendBulkItem(idx) {
+      const item = bulkWaQueue[idx];
+      if (!item) return;
+      const msg = getBulkItemMessage(item);
+      queueWhatsAppMessage({
+        studentName: item.student.name,
+        parentName: item.student.parentName,
+        phone: item.student.phone,
+        category: bulkWaMode === 'fee-reminder' ? 'Fee Reminder' : `Attendance (${item.status})`,
+        message: msg,
+        autoOpen: false
+      });
+      window.open(buildWaUrl(item.student.phone, msg), '_blank', 'noopener');
+      item.sent = true;
+      renderBulkWaList();
+    }
+
+    function sendNextBulkWa() {
+      const idx = bulkWaQueue.findIndex(x => !x.sent);
+      if (idx === -1) {
+        showToast('All students in this list have been messaged!', 'success');
+        return;
+      }
+      sendBulkItem(idx);
+    }
+
+    function launchAllBulkWa() {
+      const pendingIdx = bulkWaQueue.map((x, i) => (!x.sent ? i : -1)).filter(i => i !== -1);
+      if (pendingIdx.length === 0) {
+        showToast('All messages already opened.', 'info');
+        return;
+      }
+      pendingIdx.forEach((idx, order) => {
+        setTimeout(() => sendBulkItem(idx), order * 250);
+      });
+      showToast(`Launching ${pendingIdx.length} WhatsApp tabs (allow popups if prompted).`, 'info');
+    }
+
+    function copyBulkBroadcast() {
+      const cls = getActiveClass().name;
+      let summary = `${getTimeGreeting()}! ${cls} — ${state.settings.instituteName}\n`;
+      if (bulkWaMode === 'fee-reminder') {
+        const month = bulkWaQueue[0]?.month || currentMonthISO();
+        summary += `Fee Reminder List (${formatMonthLabel(month)}):\n`;
+        bulkWaQueue.forEach(item => {
+          summary += `• ${item.student.name}: Due ${formatCurrency(item.balance)}\n`;
+        });
+      } else {
+        const date = bulkWaQueue[0]?.date || getAttendanceDate();
+        const present = bulkWaQueue.filter(x => x.status === 'present').map(x => x.student.name);
+        const absent = bulkWaQueue.filter(x => x.status === 'absent').map(x => x.student.name);
+        summary += `Attendance Summary (${date}):\n`;
+        if (present.length) summary += `Present (${present.length}): ${present.join(', ')}\n`;
+        if (absent.length) summary += `Absent (${absent.length}): ${absent.join(', ')}\n`;
+      }
+      copyTextToClipboard(summary.trim());
+    }
+
+    // ==================== RECEIPTS & HISTORY MODULE ====================
+    function openReceiptModal(paymentId) {
+      const pay = state.payments.find(p => p.id === paymentId);
+      if (!pay) return;
+      const stu = state.students.find(s => s.id === pay.studentId) || {
+        id: pay.studentId,
+        name: 'Removed Student',
+        parentName: 'Parent',
+        phone: '',
+        monthlyFee: pay.amount,
+        classId: pay.classId
+      };
+
+      const body = document.getElementById('receipt-modal-body');
+      body.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <span class="font-extrabold text-teal-800">${escapeHtml(state.settings.instituteName)}</span>
+          <span class="font-mono font-bold text-slate-600">${escapeHtml(pay.receiptNo)}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-y-1.5 pt-1 text-xs">
+          <span class="text-slate-500">Student:</span><span class="font-bold text-right text-slate-900">${escapeHtml(stu.name)}</span>
+          <span class="text-slate-500">Class:</span><span class="font-bold text-right text-slate-900">${escapeHtml(getClassName(pay.classId))}</span>
+          <span class="text-slate-500">Fee Month:</span><span class="font-bold text-right text-slate-900">${escapeHtml(formatMonthLabel(pay.month))}</span>
+          <span class="text-slate-500">Payment Date:</span><span class="font-bold text-right text-slate-900">${escapeHtml(pay.date)}</span>
+          <span class="text-slate-500">Type:</span><span class="font-bold text-right text-slate-900">${escapeHtml(pay.type)}</span>
+          <span class="text-slate-500">Amount Paid:</span><span class="font-extrabold text-right text-emerald-700 text-sm">${formatCurrency(pay.amount)}</span>
+        </div>
+      `;
+
+      const msg = buildPaymentWaMessage(pay, stu);
+      document.getElementById('receipt-wa-btn').onclick = () => {
+        window.open(buildWaUrl(stu.phone, msg), '_blank', 'noopener');
+      };
+      document.getElementById('receipt-copy-btn').onclick = () => {
+        copyTextToClipboard(msg);
+      };
+      openModal('receipt-modal');
+    }
+
+    function openStudentHistoryModal(studentId) {
+      const stu = state.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const pays = state.payments
+        .filter(p => p.studentId === studentId)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const total = pays.reduce((sum, p) => sum + p.amount, 0);
+
+      document.getElementById('stu-hist-title').textContent = `${stu.name} — Payment History`;
+      document.getElementById('stu-hist-sub').textContent = `${getClassName(stu.classId)} • ${pays.length} payment(s) • Total Paid: ${formatCurrency(total)}`;
+
+      const list = document.getElementById('stu-hist-list');
+      if (pays.length === 0) {
+        list.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">No payments recorded for this student yet.</div>`;
+      } else {
+        list.innerHTML = pays.map(p => `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(formatMonthLabel(p.month))} <span class="font-normal text-slate-500">(${escapeHtml(p.type)})</span></p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(p.receiptNo)} • Paid on ${escapeHtml(p.date)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-emerald-600">${formatCurrency(p.amount)}</span>
+              <button type="button" onclick="openReceiptModal('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Receipt</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      openModal('student-history-modal');
+    }
+
+    function deletePayment(paymentId) {
+      const pay = state.payments.find(p => p.id === paymentId);
+      if (!pay) return;
+      askConfirm(
+        'Delete Receipt',
+        `Delete payment receipt ${pay.receiptNo} (${formatCurrency(pay.amount)})? This will restore the student's unpaid balance.`,
+        () => {
+          state.payments = state.payments.filter(p => p.id !== paymentId);
+          saveState();
+          renderAll();
+          showToast(`Deleted receipt ${pay.receiptNo}.`, 'success');
+        }
+      );
+    }
+
+    function renderReceipts() {
+      const tbody = document.getElementById('receipts-table-body');
+      if (!tbody) return;
+      const classOnly = document.getElementById('history-class-only')?.checked ?? true;
+      const list = state.payments.filter(p => !classOnly || p.classId === state.activeClassId);
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No payment receipts recorded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(p => {
+        const stu = state.students.find(s => s.id === p.studentId);
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-4 font-mono text-xs font-bold text-slate-700">${escapeHtml(p.receiptNo)}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(p.date)}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(stu ? stu.name : 'Removed Student')}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(getClassName(p.classId))}</td>
+            <td class="py-3 px-4 text-xs">
+              <span class="font-bold text-slate-800">${escapeHtml(formatMonthLabel(p.month))}</span>
+              <span class="block text-[10px] text-slate-500">${escapeHtml(p.type)}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-extrabold text-emerald-600">${formatCurrency(p.amount)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button type="button" onclick="openReceiptModal('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 mr-1">View / WA</button>
+              <button type="button" onclick="deletePayment('${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportPaymentsCsv() {
+      const classOnly = document.getElementById('history-class-only')?.checked ?? true;
+      const list = state.payments.filter(p => !classOnly || p.classId === state.activeClassId);
+      const header = ['ReceiptNo', 'Date', 'Student', 'Class', 'Month', 'Type', 'Amount'];
+      const rows = list.map(p => {
+        const stu = state.students.find(s => s.id === p.studentId);
+        return [
+          p.receiptNo,
+          p.date,
+          stu ? stu.name : 'Removed Student',
+          getClassName(p.classId),
+          p.month,
+          p.type,
+          p.amount
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `class-manager-payments-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported payment history CSV.', 'success');
+    }
+
+    // ==================== REPORTS & EXPENSES MODULE ====================
+    function addExpense(event) {
+      event.preventDefault();
+      const titleInput = document.getElementById('exp-title');
+      const amountInput = document.getElementById('exp-amount');
+      const scopeInput = document.getElementById('exp-scope');
+      const month = document.getElementById('report-month-input')?.value || currentMonthISO();
+
+      const title = titleInput.value.trim();
+      const amount = Number(amountInput.value) || 0;
+      if (!title || amount <= 0) return;
+
+      state.expenses.unshift({
+        id: uid('exp'),
+        title,
+        amount,
+        month,
+        classId: scopeInput.value || 'general',
+        date: todayISO()
+      });
+      saveState();
+      titleInput.value = '';
+      amountInput.value = '';
+      renderReports();
+      showToast(`Recorded expense: ${title}`, 'success');
+    }
+
+    function deleteExpense(expenseId) {
+      const exp = state.expenses.find(e => e.id === expenseId);
+      if (!exp) return;
+      askConfirm(
+        'Delete Expense',
+        `Are you sure you want to delete expense "${exp.title}" (${formatCurrency(exp.amount)})?`,
+        () => {
+          state.expenses = state.expenses.filter(e => e.id !== expenseId);
+          saveState();
+          renderReports();
+          showToast('Expense deleted.', 'success');
+        }
+      );
+    }
+
+    function renderReports() {
+      const monthInput = document.getElementById('report-month-input');
+      const month = (monthInput && monthInput.value) || currentMonthISO();
+      if (monthInput && !monthInput.value) monthInput.value = month;
+
+      const monthPayments = state.payments.filter(p => p.month === month);
+      const totalIncome = monthPayments.reduce((sum, p) => sum + p.amount, 0);
+      const monthExpenses = state.expenses.filter(e => e.month === month);
+      const totalExpenses = monthExpenses.reduce((sum, e) => sum + e.amount, 0);
+      const netProfit = totalIncome - totalExpenses;
+
+      let totalOutstanding = 0;
+      const classSummaryRows = state.classes.map(c => {
+        const stus = getStudentsByClass(c.id);
+        let expected = 0;
+        let collected = 0;
+        let out = 0;
+        stus.forEach(s => {
+          const paid = getStudentMonthPaid(s.id, month);
+          expected += s.monthlyFee;
+          collected += paid;
+          out += Math.max(0, s.monthlyFee - paid);
+        });
+        totalOutstanding += out;
+        return { cls: c, count: stus.length, expected, collected, out };
+      });
+
+      document.getElementById('rep-income').textContent = formatCurrency(totalIncome);
+      document.getElementById('rep-expenses').textContent = formatCurrency(totalExpenses);
+      document.getElementById('rep-net').textContent = formatCurrency(netProfit);
+      document.getElementById('rep-outstanding').textContent = formatCurrency(totalOutstanding);
+
+      document.getElementById('rep-classes-tbody').innerHTML = classSummaryRows.map(r => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(r.cls.name)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold">${r.count}</td>
+          <td class="py-2.5 px-3 text-right">${formatCurrency(r.expected)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${formatCurrency(r.collected)}</td>
+          <td class="py-2.5 px-3 text-right font-bold ${r.out > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatCurrency(r.out)}</td>
+        </tr>
+      `).join('');
+
+      // Active class unified table
+      const activeCls = getActiveClass();
+      document.getElementById('rep-active-class-badge').textContent = `${activeCls.name} • ${formatMonthLabel(month)}`;
+      const attStats = getMonthlyAttendanceStats(activeCls.id, month);
+      const unifiedTbody = document.getElementById('rep-unified-tbody');
+      if (attStats.rows.length === 0) {
+        unifiedTbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">No students in ${escapeHtml(activeCls.name)}.</td></tr>`;
+      } else {
+        unifiedTbody.innerHTML = attStats.rows.map(r => {
+          const paid = getStudentMonthPaid(r.student.id, month);
+          const bal = Math.max(0, r.student.monthlyFee - paid);
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.student.name)}</td>
+              <td class="py-2.5 px-3 text-right">${formatCurrency(r.student.monthlyFee)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-emerald-600">${formatCurrency(paid)}</td>
+              <td class="py-2.5 px-3 text-right font-bold ${bal > 0 ? 'text-rose-600' : 'text-slate-400'}">${formatCurrency(bal)}</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-800">${r.presentDays}/${r.totalRecorded} (${r.rate}%)</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Expenses list
+      const expList = document.getElementById('expenses-list');
+      if (monthExpenses.length === 0) {
+        expList.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">No expenses recorded for ${escapeHtml(formatMonthLabel(month))}.</div>`;
+      } else {
+        expList.innerHTML = monthExpenses.map(e => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(e.title)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(getClassName(e.classId))} • ${escapeHtml(e.date)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-amber-700">${formatCurrency(e.amount)}</span>
+              <button type="button" onclick="deleteExpense('${e.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100">Remove</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+      const cls = getActiveClass();
+      const month = currentMonthISO();
+      const today = todayISO();
+      const students = getStudentsByClass(cls.id);
+
+      let collected = 0;
+      let outstanding = 0;
+      let paidCount = 0;
+      const pendingList = [];
+
+      students.forEach(s => {
+        const paid = getStudentMonthPaid(s.id, month);
+        const bal = Math.max(0, s.monthlyFee - paid);
+        collected += paid;
+        outstanding += bal;
+        if (bal <= 0) paidCount++;
+        else pendingList.push({ student: s, bal });
+      });
+
+      const dayMap = (state.attendance[cls.id] && state.attendance[cls.id][today]) || {};
+      const presentToday = students.filter(s => dayMap[s.id] === 'present').length;
+
+      document.getElementById('dash-class-title').textContent = cls.name;
+      document.getElementById('dash-class-meta').textContent = `${formatMonthLabel(month)} • Default Monthly Fee: ${formatCurrency(cls.defaultFee || 0)}`;
+
+      document.getElementById('kpi-students').textContent = students.length;
+      document.getElementById('kpi-students-sub').textContent = `Across ${state.classes.length} class(es) total: ${state.students.length}`;
+      document.getElementById('kpi-collected').textContent = formatCurrency(collected);
+      document.getElementById('kpi-collected-sub').textContent = `${paidCount} of ${students.length} fully paid`;
+      document.getElementById('kpi-outstanding').textContent = formatCurrency(outstanding);
+      document.getElementById('kpi-outstanding-sub').textContent = `${pendingList.length} pending student(s)`;
+      document.getElementById('kpi-attendance').textContent = `${presentToday} / ${students.length}`;
+      document.getElementById('kpi-attendance-sub').textContent = `Today (${today})`;
+
+      // Quick 1-Tap Pay List
+      const quickPayEl = document.getElementById('dash-quick-pay-list');
+      if (pendingList.length === 0) {
+        quickPayEl.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 text-center">All students in ${escapeHtml(cls.name)} are paid for ${escapeHtml(formatMonthLabel(month))}!</div>`;
+      } else {
+        quickPayEl.innerHTML = pendingList.slice(0, 6).map(({ student: s, bal }) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(s.name)}</p>
+              <p class="text-[11px] text-rose-600 font-bold">Due: ${formatCurrency(bal)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="sendSingleFeeReminder('${s.id}', '${month}')" class="px-2.5 py-2 rounded-xl text-[11px] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">Remind</button>
+              <button type="button" onclick="oneTapMarkPaid('${s.id}', '${month}')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">✓ Paid</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Recent Receipts
+      const recentEl = document.getElementById('dash-recent-receipts');
+      const recent = state.payments.filter(p => p.classId === cls.id).slice(0, 5);
+      if (recent.length === 0) {
+        recentEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No payments recorded yet for ${escapeHtml(cls.name)}.</div>`;
+      } else {
+        recentEl.innerHTML = recent.map(p => {
+          const stu = state.students.find(s => s.id === p.studentId);
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(stu ? stu.name : 'Student')}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(p.receiptNo)} • ${escapeHtml(p.date)} • ${escapeHtml(p.type)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs sm:text-sm font-extrabold text-emerald-600">${formatCurrency(p.amount)}</span>
+                <button type="button" onclick="openReceiptModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">WA</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== BACKUP & RESTORE ====================
+    function exportBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `class-manager-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup file downloaded!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to export backup.', 'error');
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          askConfirm(
+            'Restore From Backup',
+            `Restoring "${file.name}" will replace all your current classes, students, payments, and attendance records. Continue?`,
+            () => {
+              state = normalizeState(parsed);
+              saveState();
+              syncTicksFromDate();
+              renderAll();
+              showToast('Backup restored successfully!', 'success');
+            }
+          );
+        } catch (err) {
+          console.error(err);
+          showToast('Invalid JSON backup file.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetDemo() {
+      askConfirm(
+        'Reset to Demo Data',
+        'This will erase all your current records and restore the sample G8 Science & G9 Science demo data. Are you sure?',
+        () => {
+          state = createDefaultState();
+          saveState();
+          syncTicksFromDate();
+          renderAll();
+          showToast('Reset to demo data complete.', 'success');
+        }
+      );
+    }
+
+    // ==================== MASTER RENDER & BOOTSTRAP ====================
+    function renderActiveTab() {
+      if (activeTab === 'dashboard') renderDashboard();
+      else if (activeTab === 'fees') renderFees();
+      else if (activeTab === 'attendance') renderAttendance();
+      else if (activeTab === 'students') renderStudents();
+      else if (activeTab === 'receipts') renderReceipts();
+      else if (activeTab === 'reports') renderReports();
+    }
+
+    function renderAll() {
+      document.getElementById('header-institute').textContent = state.settings.instituteName || 'Science Tuition Academy';
+      renderClassSelectors();
+      syncAutoWaUi();
+      updateOutboxBadge();
+      renderDashboard();
+      renderFees();
+      renderAttendance();
+      renderStudents();
+      renderReceipts();
+      renderReports();
+    }
+
+    window.onload = function () {
+      try {
+        loadState();
+
+        // Set default month & date pickers
+        const m = currentMonthISO();
+        const t = todayISO();
+        ['fee-month-input', 'att-month-input', 'report-month-input'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.value) el.value = m;
+        });
+        const attDate = document.getElementById('att-date-input');
+        if (attDate && !attDate.value) attDate.value = t;
+
+        // Wire confirmation OK button
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+          const cb = pendingConfirmCallback;
+          pendingConfirmCallback = null;
+          closeModal('confirm-modal');
+          if (typeof cb === 'function') cb();
+        });
+
+        syncTicksFromDate();
+        setAttendanceView('daily');
+        switchTab('dashboard');
+        renderAll();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Error initializing Class Manager.', 'error');
+      }
+    };
+  </script>
+</body>
+</html>

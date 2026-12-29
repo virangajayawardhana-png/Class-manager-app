@@ -1,0 +1,257 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamps(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSettings(data) {
+      return data.activeClassId is string && data.activeClassId.size() >= 1 && data.activeClassId.size() <= 128 &&
+             data.instituteName is string && data.instituteName.size() >= 1 && data.instituteName.size() <= 120 &&
+             data.countryCode is string && data.countryCode.size() >= 1 && data.countryCode.size() <= 8 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 12 &&
+             data.autoOpenWa is bool &&
+             data.nextReceiptSeq is int && data.nextReceiptSeq >= 1 && data.nextReceiptSeq <= 100000000 &&
+             (!('themeMode' in data) || data.themeMode in ['system', 'light', 'dark']) &&
+             data.tplPayment is string && data.tplPayment.size() <= 2000 &&
+             data.tplReminder is string && data.tplReminder.size() <= 2000 &&
+             data.tplAttendance is string && data.tplAttendance.size() <= 2000 &&
+             data.tplAttendanceAbsent is string && data.tplAttendanceAbsent.size() <= 2000 &&
+             data.tplMonthlyAttendance is string && data.tplMonthlyAttendance.size() <= 2000 &&
+             (!('tplExamResult' in data) || (data.tplExamResult is string && data.tplExamResult.size() <= 2000)) &&
+             isValidTimestamps(data);
+    }
+
+    function isValidClass(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.defaultFee is number && data.defaultFee >= 0 && data.defaultFee <= 10000000 &&
+             isValidTimestamps(data);
+    }
+
+    function isValidStudent(data) {
+      return data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             (!('admissionNo' in data) || (data.admissionNo is string && data.admissionNo.size() <= 40)) &&
+             data.parentName is string && data.parentName.size() <= 120 &&
+             data.phone is string && data.phone.size() <= 32 &&
+             data.monthlyFee is number && data.monthlyFee >= 0 && data.monthlyFee <= 10000000 &&
+             isValidTimestamps(data);
+    }
+
+    function isValidPayment(data) {
+      return data.receiptNo is string && data.receiptNo.size() >= 1 && data.receiptNo.size() <= 40 &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.month is string && data.month.size() >= 7 && data.month.size() <= 10 &&
+             data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+             data.type is string && data.type.size() >= 1 && data.type.size() <= 60 &&
+             data.date is string && data.date.size() >= 8 && data.date.size() <= 12 &&
+             isValidTimestamps(data);
+    }
+
+    function isValidAttendance(data) {
+      return data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.date is string && data.date.size() >= 8 && data.date.size() <= 12 &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.status in ['present', 'absent'] &&
+             isValidTimestamps(data);
+    }
+
+    function isValidExpense(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+             data.month is string && data.month.size() >= 7 && data.month.size() <= 10 &&
+             data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.date is string && data.date.size() >= 8 && data.date.size() <= 12 &&
+             isValidTimestamps(data);
+    }
+
+    function isValidOutbox(data) {
+      return data.studentName is string && data.studentName.size() <= 120 &&
+             data.parentName is string && data.parentName.size() <= 120 &&
+             data.phone is string && data.phone.size() <= 32 &&
+             data.category is string && data.category.size() <= 60 &&
+             data.message is string && data.message.size() <= 3000 &&
+             data.status in ['pending', 'sent'] &&
+             data.createdAtLabel is string && data.createdAtLabel.size() <= 32 &&
+             isValidTimestamps(data);
+    }
+
+    function isValidExam(data) {
+      return data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.subject is string && data.subject.size() <= 80 &&
+             data.date is string && data.date.size() >= 8 && data.date.size() <= 12 &&
+             data.maxMarks is number && data.maxMarks > 0 && data.maxMarks <= 10000 &&
+             data.passMarks is number && data.passMarks >= 0 && data.passMarks <= data.maxMarks &&
+             isValidTimestamps(data);
+    }
+
+    function isValidExamMark(data) {
+      return data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+             data.classId is string && data.classId.size() >= 1 && data.classId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.marks is number && data.marks >= 0 && data.marks <= 10000 &&
+             data.absent is bool &&
+             data.note is string && data.note.size() <= 240 &&
+             isValidTimestamps(data);
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(settingId) &&
+                         incoming().keys().hasAll(['activeClassId', 'instituteName', 'countryCode', 'currency', 'autoOpenWa', 'nextReceiptSeq', 'themeMode', 'tplPayment', 'tplReminder', 'tplAttendance', 'tplAttendanceAbsent', 'tplMonthlyAttendance', 'tplExamResult', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['activeClassId', 'instituteName', 'countryCode', 'currency', 'autoOpenWa', 'nextReceiptSeq', 'themeMode', 'tplPayment', 'tplReminder', 'tplAttendance', 'tplAttendanceAbsent', 'tplMonthlyAttendance', 'tplExamResult', 'createdAt', 'updatedAt']) &&
+                         isValidSettings(incoming());
+        allow update: if isOwner(userId) && isValidId(settingId) &&
+                         isValidSettings(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['activeClassId', 'instituteName', 'countryCode', 'currency', 'autoOpenWa', 'nextReceiptSeq', 'themeMode', 'tplPayment', 'tplReminder', 'tplAttendance', 'tplAttendanceAbsent', 'tplMonthlyAttendance', 'tplExamResult', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      match /classes/{classId} {
+        allow get: if isOwner(userId) && isValidId(classId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(classId) &&
+                         incoming().keys().hasAll(['name', 'defaultFee', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['name', 'defaultFee', 'createdAt', 'updatedAt']) &&
+                         isValidClass(incoming());
+        allow update: if isOwner(userId) && isValidId(classId) &&
+                         isValidClass(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'defaultFee', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(classId);
+      }
+
+      match /students/{studentId} {
+        allow get: if isOwner(userId) && isValidId(studentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(studentId) &&
+                         incoming().keys().hasAll(['classId', 'name', 'admissionNo', 'parentName', 'phone', 'monthlyFee', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['classId', 'name', 'admissionNo', 'parentName', 'phone', 'monthlyFee', 'createdAt', 'updatedAt']) &&
+                         isValidStudent(incoming());
+        allow update: if isOwner(userId) && isValidId(studentId) &&
+                         isValidStudent(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['classId', 'name', 'admissionNo', 'parentName', 'phone', 'monthlyFee', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(studentId);
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isOwner(userId) && isValidId(paymentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(paymentId) &&
+                         incoming().keys().hasAll(['receiptNo', 'studentId', 'classId', 'month', 'amount', 'type', 'date', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['receiptNo', 'studentId', 'classId', 'month', 'amount', 'type', 'date', 'createdAt', 'updatedAt']) &&
+                         isValidPayment(incoming());
+        allow update: if isOwner(userId) && isValidId(paymentId) &&
+                         isValidPayment(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['receiptNo', 'studentId', 'classId', 'month', 'amount', 'type', 'date', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(paymentId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow get: if isOwner(userId) && isValidId(attendanceId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(attendanceId) &&
+                         incoming().keys().hasAll(['classId', 'date', 'studentId', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['classId', 'date', 'studentId', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidAttendance(incoming());
+        allow update: if isOwner(userId) && isValidId(attendanceId) &&
+                         isValidAttendance(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['classId', 'date', 'studentId', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(attendanceId);
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isOwner(userId) && isValidId(expenseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(expenseId) &&
+                         incoming().keys().hasAll(['title', 'amount', 'month', 'classId', 'date', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'amount', 'month', 'classId', 'date', 'createdAt', 'updatedAt']) &&
+                         isValidExpense(incoming());
+        allow update: if isOwner(userId) && isValidId(expenseId) &&
+                         isValidExpense(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'amount', 'month', 'classId', 'date', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(expenseId);
+      }
+
+      match /outbox/{outboxId} {
+        allow get: if isOwner(userId) && isValidId(outboxId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(outboxId) &&
+                         incoming().keys().hasAll(['studentName', 'parentName', 'phone', 'category', 'message', 'status', 'createdAtLabel', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['studentName', 'parentName', 'phone', 'category', 'message', 'status', 'createdAtLabel', 'createdAt', 'updatedAt']) &&
+                         isValidOutbox(incoming());
+        allow update: if isOwner(userId) && isValidId(outboxId) &&
+                         isValidOutbox(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(outboxId);
+      }
+
+      match /exams/{examId} {
+        allow get: if isOwner(userId) && isValidId(examId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(examId) &&
+                         incoming().keys().hasAll(['classId', 'title', 'subject', 'date', 'maxMarks', 'passMarks', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['classId', 'title', 'subject', 'date', 'maxMarks', 'passMarks', 'createdAt', 'updatedAt']) &&
+                         isValidExam(incoming());
+        allow update: if isOwner(userId) && isValidId(examId) &&
+                         isValidExam(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['classId', 'title', 'subject', 'date', 'maxMarks', 'passMarks', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(examId);
+      }
+
+      match /examMarks/{markId} {
+        allow get: if isOwner(userId) && isValidId(markId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(markId) &&
+                         incoming().keys().hasAll(['examId', 'classId', 'studentId', 'marks', 'absent', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['examId', 'classId', 'studentId', 'marks', 'absent', 'note', 'createdAt', 'updatedAt']) &&
+                         isValidExamMark(incoming());
+        allow update: if isOwner(userId) && isValidId(markId) &&
+                         isValidExamMark(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['examId', 'classId', 'studentId', 'marks', 'absent', 'note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(markId);
+      }
+    }
+  }
+}

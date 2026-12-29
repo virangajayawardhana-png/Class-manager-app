@@ -1,0 +1,6 @@
+{
+  "name": "Class Manager",
+  "description": "Science tuition suite for managing classes, students, monthly fees, attendance, receipts, expenses, and WhatsApp alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

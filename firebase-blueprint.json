@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "User academy configuration, active class selection, receipt counter, and WhatsApp message templates.",
+      "type": "object",
+      "properties": {
+        "activeClassId": { "type": "string", "description": "Currently selected tuition class ID" },
+        "instituteName": { "type": "string", "description": "Name of tuition academy or teacher" },
+        "countryCode": { "type": "string", "description": "Default WhatsApp country calling code" },
+        "currency": { "type": "string", "description": "Currency prefix symbol" },
+        "autoOpenWa": { "type": "boolean", "description": "Auto-launch WhatsApp on 1-tap payment" },
+        "nextReceiptSeq": { "type": "integer", "description": "Next sequential receipt number" },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"], "description": "App appearance preference" },
+        "tplPayment": { "type": "string", "description": "Payment confirmation WhatsApp template" },
+        "tplReminder": { "type": "string", "description": "Fee reminder WhatsApp template" },
+        "tplAttendance": { "type": "string", "description": "Present attendance WhatsApp template" },
+        "tplAttendanceAbsent": { "type": "string", "description": "Absent attendance WhatsApp template" },
+        "tplMonthlyAttendance": { "type": "string", "description": "Monthly attendance summary WhatsApp template" },
+        "tplExamResult": { "type": "string", "description": "Individual exam result WhatsApp template" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["activeClassId", "instituteName", "countryCode", "currency", "autoOpenWa", "nextReceiptSeq", "themeMode", "tplPayment", "tplReminder", "tplAttendance", "tplAttendanceAbsent", "tplMonthlyAttendance", "tplExamResult", "createdAt", "updatedAt"]
+    },
+    "TuitionClass": {
+      "title": "TuitionClass",
+      "description": "A tuition class cohort with a default monthly fee.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "defaultFee": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "defaultFee", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled student belonging to a class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "name": { "type": "string" },
+        "admissionNo": { "type": "string" },
+        "parentName": { "type": "string" },
+        "phone": { "type": "string" },
+        "monthlyFee": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["classId", "name", "admissionNo", "parentName", "phone", "monthlyFee", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Fee payment receipt record for a student and month.",
+      "type": "object",
+      "properties": {
+        "receiptNo": { "type": "string" },
+        "studentId": { "type": "string" },
+        "classId": { "type": "string" },
+        "month": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string" },
+        "date": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["receiptNo", "studentId", "classId", "month", "amount", "type", "date", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance status for a student in a class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "date": { "type": "string" },
+        "studentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "absent"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["classId", "date", "studentId", "status", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Monthly operational expense entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "month": { "type": "string" },
+        "classId": { "type": "string" },
+        "date": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "amount", "month", "classId", "date", "createdAt", "updatedAt"]
+    },
+    "OutboxItem": {
+      "title": "OutboxItem",
+      "description": "Queued or sent WhatsApp message history item.",
+      "type": "object",
+      "properties": {
+        "studentName": { "type": "string" },
+        "parentName": { "type": "string" },
+        "phone": { "type": "string" },
+        "category": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "sent"] },
+        "createdAtLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["studentName", "parentName", "phone", "category", "message", "status", "createdAtLabel", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Class exam definition with max and pass marks.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "date": { "type": "string" },
+        "maxMarks": { "type": "number" },
+        "passMarks": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["classId", "title", "subject", "date", "maxMarks", "passMarks", "createdAt", "updatedAt"]
+    },
+    "ExamMark": {
+      "title": "ExamMark",
+      "description": "Individual student mark for a specific exam.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "classId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "marks": { "type": "number" },
+        "absent": { "type": "boolean" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["examId", "classId", "studentId", "marks", "absent", "note", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Per-user app settings and WhatsApp templates."
+    },
+    "/users/{userId}/classes/{classId}": {
+      "schema": { "$ref": "#/entities/TuitionClass" },
+      "description": "Tuition classes owned by the signed-in teacher."
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Students enrolled under the signed-in teacher."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Fee payment receipts."
+    },
+    "/users/{userId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records keyed deterministically by classId__date__studentId."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Monthly tuition expenses."
+    },
+    "/users/{userId}/outbox/{outboxId}": {
+      "schema": { "$ref": "#/entities/OutboxItem" },
+      "description": "WhatsApp message outbox history."
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Class exams created by the teacher."
+    },
+    "/users/{userId}/examMarks/{markId}": {
+      "schema": { "$ref": "#/entities/ExamMark" },
+      "description": "Student marks per exam keyed deterministically by examId__studentId."
+    }
+  }
+}
